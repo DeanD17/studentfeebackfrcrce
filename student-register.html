@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration</title>
+
+<style>
+body{
+  margin:0;
+  background: linear-gradient(to right,#eef2ff,#f8fafc);
+  font-family: Arial, sans-serif;
+}
+
+.center-bg{
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  min-height:100vh;
+  padding:20px 12px;
+  box-sizing:border-box;
+  overflow-y:auto;
+}
+
+.card{
+  background:#fff;
+  padding:30px;
+  border-radius:12px;
+  width:380px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  text-align:center;
+}
+
+.logo-container img{
+  width:80px;
+  margin-bottom:10px;
+}
+
+label{
+  display:block;
+  text-align:left;
+  margin-top:12px;
+  font-weight:600;
+}
+
+input, select{
+  width:100%;
+  padding:10px;
+  border-radius:8px;
+  border:1px solid #ddd;
+  margin-top:5px;
+  box-sizing:border-box;
+}
+
+input:focus, select:focus{
+  border-color:#2563eb;
+  box-shadow:0 0 6px rgba(37,99,235,0.4);
+  outline:none;
+}
+
+.password-box{
+  position:relative;
+}
+
+.password-box input{
+  padding-right:45px;
+}
+
+.toggle-pass{
+  position:absolute;
+  right:12px;
+  top:50%;
+  transform:translateY(-50%);
+  cursor:pointer;
+}
+
+button{
+  width:100%;
+  margin-top:12px;
+  padding:11px;
+  border-radius:8px;
+  border:none;
+  background:linear-gradient(to right,#0f172a,#1e293b);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.otp-btn{ background:#2563eb; }
+
+.error{ color:red; font-size:12px; text-align:left; }
+
+.success{ color:green; font-weight:600; margin-top:10px; }
+
+.captcha-box{
+  background:#eef2ff;
+  padding:10px;
+  border-radius:6px;
+  margin-top:6px;
+  font-weight:bold;
+  letter-spacing:3px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.reload{
+  cursor:pointer;
+  color:#2563eb;
+  font-size:13px;
+}
+
+.status{
+  font-size:13px;
+  margin-top:5px;
+}
+
+.shake{ animation:shake .3s; }
+.shake-btn{ animation:shake .3s; }
+
+@keyframes shake{
+  0%{transform:translateX(0)}
+  25%{transform:translateX(-5px)}
+  50%{transform:translateX(5px)}
+  75%{transform:translateX(-5px)}
+  100%{transform:translateX(0)}
+}
+</style>
+</head>
+<body class="center-bg">
+
+<div class="card" id="card">
+
+  <div class="logo-container">
+    <img src="./frcrce-logo.jpeg" alt="FRCRCE">
+  </div>
+
+  <h2>Student Registration</h2>
+
+  <label>Full Name</label>
+  <input id="name">
+  <div class="error" id="nameErr"></div>
+
+  <label>Email</label>
+  <input id="email">
+  <div class="error" id="emailErr"></div>
+
+  <label>Phone Number</label>
+  <input id="phone">
+  <div class="error" id="phoneErr"></div>
+
+ <label for="year">Select Year</label>
+<select id="year">
+  <option value="">Select Year</option>
+  <option>1st Year</option>
+  <option>2nd Year</option>
+  <option>3rd Year</option>
+  <option>4th Year</option>
+</select>
+
+<div class="error" id="yearErr"></div>
+
+ <label for="dept">Select Department</label>
+<select id="dept">
+  <option value="">Select Department</option>
+  <option>Computer Engineering</option>
+  <option>Computer Science Engineering</option>
+  <option>Electronics and Computer Engineering</option>
+  <option>Mechanical Engineering</option>
+</select>
+
+<div class="error" id="deptErr"></div>
+
+  <label>Student ID (5 digits)</label>
+  <input id="studentId" inputmode="numeric" maxlength="5">
+  <div class="error" id="idErr"></div>
+
+  <label>Password</label>
+  <div class="password-box">
+    <input type="password" id="password" inputmode="numeric" maxlength="6">
+    <span class="toggle-pass" onclick="togglePassword()">👁</span>
+  </div>
+  <div class="error" id="passErr"></div>
+
+  <label>Confirm Password</label>
+  <input type="password" id="confirmPass" inputmode="numeric" maxlength="6">
+  <div class="error" id="confirmErr"></div>
+
+  <label>Captcha</label>
+  <div class="captcha-box">
+    <span id="captchaText"></span>
+    <span class="reload" onclick="generateCaptcha()">↻</span>
+  </div>
+  <input id="captchaInput" placeholder="Enter captcha">
+  <div class="error" id="captchaErr"></div>
+
+  <button id="registerBtn" onclick="registerStudent()">Register</button>
+
+  <div class="success" id="successMsg"></div>
+
+  <p><a href="student-login.html">← Back to Login</a></p>
+</div>
+
+<script>
+let captchaCode="";
+
+function togglePassword(){
+  const p=document.getElementById("password");
+  p.type = p.type==="password" ? "text" : "password";
+}
+
+function generateCaptcha(){
+  captchaCode=Math.random().toString(36).substring(2,7).toUpperCase();
+  document.getElementById("captchaText").innerText=captchaCode;
+}
+generateCaptcha();
+
+document.getElementById("studentId").addEventListener("input", e=>{
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 5);
+});
+
+document.getElementById("password").addEventListener("input", e=>{
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+});
+
+document.getElementById("confirmPass").addEventListener("input", e=>{
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+});
+
+function showError(id,msg){
+  const card=document.getElementById("card");
+  const registerBtn=document.getElementById("registerBtn");
+  const errorEl=document.getElementById(id);
+  if(errorEl) errorEl.style.color="red";
+  document.getElementById(id).innerText=msg;
+  card.classList.add("shake");
+  registerBtn.classList.add("shake-btn");
+  setTimeout(()=>card.classList.remove("shake"),300);
+  setTimeout(()=>registerBtn.classList.remove("shake-btn"),300);
+}
+
+function registerStudent(){
+
+  document.querySelectorAll(".error").forEach(e=>{
+    e.innerText="";
+    e.style.color="red";
+  });
+  document.getElementById("successMsg").innerText="";
+
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const year = document.getElementById("year").value;
+  const dept = document.getElementById("dept").value;
+  const id = document.getElementById("studentId").value.trim();
+  const pass = document.getElementById("password").value.trim();
+  const confirm = document.getElementById("confirmPass").value.trim();
+  const captchaInput = document.getElementById("captchaInput").value.trim();
+
+  if(!/^[A-Za-z ]+$/.test(name)) return showError("nameErr","Letters only");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError("emailErr","Invalid email");
+  if(!/^\d{10}$/.test(phone)) return showError("phoneErr","Enter valid 10 digit phone");
+  if(!year) return showError("yearErr","Select year");
+  if(!dept) return showError("deptErr","Select department");
+  if(!/^\d{5}$/.test(id)) return showError("idErr","ID must be 5 digits");
+  if(!/^\d{1,6}$/.test(pass)) return showError("passErr","Password 1-6 digits");
+  if(pass!==confirm) return showError("confirmErr","Passwords do not match");
+  if(captchaInput!==captchaCode) return showError("captchaErr","Captcha incorrect");
+
+  let students=JSON.parse(localStorage.getItem("students")||"[]");
+  if(students.some(s=>s.id===id)) return showError("idErr","ID exists");
+
+  students.push({name,email,phone,year,dept,id,pass});
+  localStorage.setItem("students",JSON.stringify(students));
+  localStorage.setItem("hasRegistered","true");
+  localStorage.setItem("registeredRole","student");
+
+  document.getElementById("successMsg").innerText="Registration Successful!";
+  setTimeout(()=>window.location.href="student-login.html",1500);
+}
+</script>
+</body>
+</html>

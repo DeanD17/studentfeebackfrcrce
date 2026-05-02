@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anonymous Feedback</title>
+  <style>
+    *{
+      box-sizing:border-box;
+    }
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(59,130,246,0.18), transparent 32%),
+        radial-gradient(circle at top right, rgba(16,185,129,0.12), transparent 26%),
+        linear-gradient(180deg, #eef4ff 0%, #f8fafc 48%, #eef2ff 100%);
+      color:#111827;
+      padding:18px 14px 28px;
+    }
+    .hero{
+      width:min(920px, 100%);
+      margin:0 auto 14px;
+      background:linear-gradient(135deg, #020617 0%, #0f172a 30%, #1d4ed8 72%, #2563eb 100%);
+      color:#ffffff;
+      border-radius:20px;
+      padding:22px 18px;
+      box-shadow:0 24px 50px rgba(15,23,42,0.3);
+    }
+    .hero h1{
+      margin:0;
+      font-size:28px;
+      line-height:1.1;
+      font-weight:800;
+      letter-spacing:-0.02em;
+    }
+    .hero p{
+      margin:10px 0 0;
+      max-width:640px;
+      font-size:14px;
+      line-height:1.5;
+      color:rgba(255,255,255,0.88);
+    }
+    .top-row{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      align-items:center;
+      gap:10px;
+      width:min(920px, 100%);
+      margin:0 auto;
+      background:rgba(255,255,255,0.94);
+      border:1px solid rgba(148,163,184,0.24);
+      border-radius:18px;
+      padding:14px;
+      box-shadow:0 18px 40px rgba(15,23,42,0.08);
+      backdrop-filter:blur(10px);
+    }
+    .notice-box{
+      width:min(920px, 100%);
+      margin:0 auto 14px;
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+      background:linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border:2px solid #1d4ed8;
+      border-radius:18px;
+      padding:16px 18px;
+      box-shadow:0 18px 40px rgba(15,23,42,0.28);
+    }
+    .notice-icon{
+      flex:0 0 42px;
+      width:42px;
+      height:42px;
+      border-radius:12px;
+      background:linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+      color:#ffffff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:20px;
+      font-weight:800;
+    }
+    .notice-copy h3{
+      margin:0;
+      font-size:18px;
+      font-weight:800;
+      color:#ffffff;
+    }
+    .notice-copy p{
+      margin:6px 0 0;
+      font-size:14px;
+      line-height:1.5;
+      color:rgba(255,255,255,0.84);
+    }
+    .search-wrap{
+      position:relative;
+      width:100%;
+    }
+    .search-wrap input{
+      width:100%;
+      border:2px solid #93c5fd;
+      border-radius:14px;
+      padding:14px 16px 14px 46px;
+      font-size:17px;
+      font-weight:700;
+      outline:none;
+      background:#ffffff;
+      color:#0f172a;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+    .search-wrap input:focus{
+      border-color:#1d4ed8;
+      box-shadow:0 0 0 5px rgba(37,99,235,0.18);
+    }
+    .search-icon{
+      position:absolute;
+      left:15px;
+      top:17px;
+      color:#1d4ed8;
+      font-size:16px;
+      pointer-events:none;
+    }
+    .search-note{
+      display:none;
+    }
+    .suggestions{
+      position:relative;
+      background:#fff;
+      border:1px solid #bfdbfe;
+      border-radius:14px;
+      box-shadow:0 18px 36px rgba(15,23,42,0.12);
+      max-height:260px;
+      overflow:auto;
+      display:none;
+      z-index:20;
+      margin-top:10px;
+    }
+    .suggestion-item{
+      width:100%;
+      border:none;
+      border-bottom:1px solid #e2e8f0;
+      background:#ffffff;
+      text-align:left;
+      padding:8px 12px;
+      font-size:13px;
+      cursor:pointer;
+    }
+    .suggestion-item:last-child{
+      border-bottom:none;
+    }
+    .suggestion-item:hover{
+      background:#f8fafc;
+    }
+    .suggestion-main{
+      display:block;
+      font-weight:600;
+      color:#0f172a;
+      font-size:13px;
+    }
+    .suggestion-sub{
+      display:block;
+      margin-top:2px;
+      font-size:11px;
+      font-weight:500;
+      color:#475569;
+    }
+    .reviews-panel{
+      width:min(920px, 100%);
+      margin:14px auto 0;
+      background:rgba(255,255,255,0.96);
+      border:1px solid rgba(148,163,184,0.24);
+      border-radius:20px;
+      padding:18px;
+      box-shadow:0 20px 40px rgba(15,23,42,0.08);
+    }
+    .reviews-title{
+      margin:0 0 12px;
+      font-size:22px;
+      font-weight:800;
+      color:#0f172a;
+    }
+    .reviews-subtitle{
+      margin:0 0 14px;
+      font-size:14px;
+      line-height:1.5;
+      color:#475569;
+    }
+    .dept-list{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+      gap:12px;
+    }
+    .dept-item{
+      border:1px solid #bfdbfe;
+      border-radius:16px;
+      background:linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      color:#0f172a;
+      padding:16px 14px;
+      text-align:left;
+      cursor:pointer;
+      font-size:15px;
+      font-weight:700;
+      box-shadow:0 10px 24px rgba(37,99,235,0.08);
+      transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .dept-item:hover,
+    .dept-item.active{
+      background:linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+      border-color:#2563eb;
+      color:#1d4ed8;
+      transform:translateY(-2px);
+      box-shadow:0 14px 30px rgba(37,99,235,0.14);
+    }
+    .dept-item small{
+      display:block;
+      margin-top:6px;
+      font-size:12px;
+      font-weight:600;
+      color:#475569;
+    }
+    .dash-btn{
+      border:1px solid #0f172a;
+      border-radius:14px;
+      padding:13px 16px;
+      font-size:14px;
+      font-weight:700;
+      background:#111827;
+      color:#fff;
+      cursor:pointer;
+      white-space:nowrap;
+      box-shadow:0 12px 24px rgba(15,23,42,0.16);
+    }
+    @media (max-width: 560px){
+      body{
+        padding:14px 12px 22px;
+      }
+      .hero{
+        border-radius:18px;
+        padding:18px 14px;
+      }
+      .hero h1{
+        font-size:23px;
+      }
+      .notice-box{
+        padding:14px;
+        border-radius:16px;
+      }
+      .notice-copy h3{
+        font-size:16px;
+      }
+      .top-row{
+        padding:10px;
+        gap:8px;
+      }
+      .dash-btn{
+        padding:10px 12px;
+        font-size:13px;
+      }
+      .reviews-title{
+        font-size:19px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>Anonymous Feedback</h1>
+    <p>Share feedback safely without showing your identity. Search for an admin or faculty member above, or choose a department review below.</p>
+  </div>
+
+  <div class="notice-box">
+    <div class="notice-icon">!</div>
+    <div class="notice-copy">
+      <h3>Your Name Will Stay Hidden</h3>
+      <p>Use admin search for a direct review, or choose one of the department boxes below to send department feedback anonymously.</p>
+    </div>
+  </div>
+
+  <div class="top-row">
+    <div class="search-wrap">
+      <span class="search-icon">&#128269;</span>
+      <input type="text" id="anonSearch" placeholder="Search for admin or faculty">
+      <div id="suggestions" class="suggestions"></div>
+    </div>
+    <button class="dash-btn" type="button" onclick="window.location.href='dashboard.html'">&larr; Dashboard</button>
+  </div>
+
+  <div class="reviews-panel">
+    <h3 class="reviews-title">Department Reviews</h3>
+    <p class="reviews-subtitle">Pick a department to send anonymous department-level feedback.</p>
+    <div id="departmentList" class="dept-list"></div>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById("anonSearch");
+    const suggestionsBox = document.getElementById("suggestions");
+    const departmentList = document.getElementById("departmentList");
+
+    const PRINCIPAL_ADMIN = {
+      id: "1311",
+      name: "Principal Admin",
+      pass: "1709",
+      role: "principal",
+      adminCode: "FRCRCE"
+    };
+
+    function ensurePrincipalAdmin(){
+      const admins = JSON.parse(localStorage.getItem("admins") || "[]");
+      const withoutPrincipal = admins.filter(a => String(a.id || "").trim() !== PRINCIPAL_ADMIN.id);
+      withoutPrincipal.unshift(PRINCIPAL_ADMIN);
+      localStorage.setItem("admins", JSON.stringify(withoutPrincipal));
+      return withoutPrincipal;
+    }
+
+    const admins = ensurePrincipalAdmin();
+    const courses = JSON.parse(localStorage.getItem("courses") || "[]");
+    const adminMap = new Map(
+      admins
+        .map(a => ({
+          id: String(a.id || "").trim(),
+          name: String(a.name || "").trim(),
+          role: String(a.role || "").trim().toLowerCase(),
+          dept: String(a.dept || "").trim()
+        }))
+        .filter(a => a.id && a.name)
+        .filter(a => a.id !== PRINCIPAL_ADMIN.id && a.role === "teacher")
+        .map(a => [a.name.toLowerCase(), a])
+    );
+
+    const adminDirectory = admins
+      .map(a => ({
+        id: String(a.id || "").trim(),
+        name: String(a.name || "").trim(),
+        role: String(a.role || "").trim() || "Admin",
+        dept: String(a.dept || "").trim()
+      }))
+      .filter(a => a.id && a.name && a.id !== PRINCIPAL_ADMIN.id)
+      .sort((a,b) => a.name.localeCompare(b.name));
+
+    const DEPARTMENT_ALIASES = [
+      {
+        name: "Computer Engineering",
+        aliases: ["computer engineering", "computer", "comp", "ce"]
+      },
+      {
+        name: "Computer Science Engineering",
+        aliases: ["computer science engineering", "computer science", "cse", "cs"]
+      },
+      {
+        name: "Electronics and Computer Engineering",
+        aliases: ["electronics and computer engineering", "ecs", "ece", "electronics", "electrinics", "compiter"]
+      },
+      {
+        name: "Mechanical Engineering",
+        aliases: ["mechanical engineering", "mechanical", "mech"]
+      }
+    ];
+
+    function normalizeDepartmentName(value){
+      const text = String(value || "").trim().toLowerCase();
+      const match = DEPARTMENT_ALIASES.find(item =>
+        item.name.toLowerCase() === text || item.aliases.includes(text)
+      );
+      return match ? match.name : String(value || "").trim();
+    }
+
+    const facultyDirectory = Array.from(
+      new Map(
+        courses
+          .map(course => {
+            const teacherName = String(course.teacher || "").trim();
+            const deptName = normalizeDepartmentName(course.dept || "");
+            const adminEntry = adminMap.get(teacherName.toLowerCase());
+            if(!teacherName || !deptName || !adminEntry){
+              return null;
+            }
+            return [
+              teacherName.toLowerCase() + "::" + deptName.toLowerCase(),
+              {
+                id: adminEntry.id,
+                name: adminEntry.name,
+                dept: deptName
+              }
+            ];
+          })
+          .filter(Boolean)
+      ).values()
+    );
+
+    const departmentDirectory = DEPARTMENT_ALIASES.map(item => ({
+      name: item.name,
+      faculty: facultyDirectory.filter(entry => entry.dept === item.name)
+    }));
+
+    function goToAdminPage(admin){
+      localStorage.removeItem("anonymousTargetDepartment");
+      localStorage.setItem("anonymousTargetAdmin", JSON.stringify({
+        id: admin.id,
+        name: admin.name,
+        role: admin.role || "Admin"
+      }));
+      const qs = new URLSearchParams({ admin: admin.name });
+      window.location.href = "anonymous-feedback-admin.html?" + qs.toString();
+    }
+
+    function goToDepartmentPage(deptName){
+      localStorage.setItem("anonymousTargetDepartment", JSON.stringify({
+        name: deptName
+      }));
+      localStorage.removeItem("anonymousTargetAdmin");
+      const qs = new URLSearchParams({ department: deptName });
+      window.location.href = "anonymous-feedback-admin.html?" + qs.toString();
+    }
+
+    function renderDepartments(){
+      if(!departmentList) return;
+      departmentList.innerHTML = departmentDirectory.map(item =>
+        "<button type='button' class='dept-item' data-dept='" + item.name + "'>" +
+          item.name +
+          "<small>" + item.faculty.length + " faculty</small>" +
+        "</button>"
+      ).join("");
+      departmentList.querySelectorAll(".dept-item").forEach(button => {
+        button.addEventListener("click", () => {
+          searchInput.value = "";
+          suggestionsBox.style.display = "none";
+          const deptName = button.getAttribute("data-dept") || "";
+          if(deptName){
+            goToDepartmentPage(deptName);
+          }
+        });
+      });
+    }
+
+    function renderSuggestions(query){
+      const q = query.trim().toLowerCase();
+      suggestionsBox.innerHTML = "";
+
+      if(!q){
+        suggestionsBox.style.display = "none";
+        return;
+      }
+
+      const matches = adminDirectory
+        .filter(item => item.name.toLowerCase().includes(q))
+        .slice(0, 12);
+
+      if(matches.length === 0){
+        suggestionsBox.innerHTML = "<div class='suggestion-item'><span class='suggestion-main'>No admin found</span></div>";
+        suggestionsBox.style.display = "block";
+        return;
+      }
+
+      matches.forEach(admin => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "suggestion-item";
+        const roleLabel = [admin.role, admin.dept].filter(Boolean).join(" | ") || "Admin";
+        btn.innerHTML =
+          "<span class='suggestion-main'>" + admin.name + "</span>" +
+          "<span class='suggestion-sub'>" + roleLabel + "</span>";
+        btn.addEventListener("click", () => goToAdminPage(admin));
+        suggestionsBox.appendChild(btn);
+      });
+
+      suggestionsBox.style.display = "block";
+    }
+
+    searchInput.addEventListener("input", e => renderSuggestions(e.target.value));
+    searchInput.addEventListener("focus", e => renderSuggestions(e.target.value));
+    searchInput.addEventListener("keydown", e => {
+      if(e.key === "Enter"){
+        const q = searchInput.value.trim().toLowerCase();
+        const first = adminDirectory.find(admin => admin.name.toLowerCase().includes(q));
+        if(first) goToAdminPage(first);
+      }
+    });
+
+    document.addEventListener("click", e => {
+      if(!e.target.closest(".search-wrap")){
+        suggestionsBox.style.display = "none";
+      }
+    });
+
+    renderDepartments();
+  </script>
+</body>
+</html>

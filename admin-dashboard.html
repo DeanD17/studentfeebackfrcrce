@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#f4f6f9;
+}
+
+/* layout */
+.dashboard{
+  display:flex;
+}
+
+/* sidebar */
+.sidebar{
+  width:240px;
+  background:#0f172a;
+  color:white;
+  height:100vh;
+  padding-top:20px;
+  position:fixed;
+  left:-240px;
+  transition:.3s;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+.sidebar.active{ left:0; }
+
+.sidebar h3{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+.sidebar-profile{
+  margin:14px 16px 16px;
+}
+
+.profile-wrap{
+  position:relative;
+}
+
+.profile-trigger{
+  border:none;
+  background:transparent;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+  padding:0;
+  width:100%;
+}
+
+.avatar-btn{
+  width:44px;
+  height:44px;
+  border:none;
+  border-radius:50%;
+  background:linear-gradient(135deg,#1e293b,#2563eb);
+  color:#fff;
+  font-size:16px;
+  font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.profile-text{
+  text-align:left;
+  line-height:1.2;
+}
+
+.profile-name{
+  font-size:13px;
+  font-weight:700;
+  color:#fff;
+  display:block;
+}
+
+.profile-label{
+  font-size:12px;
+  color:#cbd5e1;
+  display:block;
+}
+
+.profile-menu{
+  position:absolute;
+  top:52px;
+  left:0;
+  right:auto;
+  background:#fff;
+  border:1px solid #e5e7eb;
+  border-radius:12px;
+  box-shadow:0 12px 30px rgba(15,23,42,.18);
+  min-width:180px;
+  padding:8px;
+  display:none;
+  z-index:40;
+}
+
+.profile-menu.open{
+  display:block;
+}
+
+.profile-menu button{
+  width:100%;
+  border:none;
+  background:transparent;
+  text-align:left;
+  padding:9px 10px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:600;
+  color:#111827;
+}
+
+.profile-menu button:hover{
+  background:#f3f4f6;
+}
+
+.profile-menu .danger{
+  color:#b91c1c;
+}
+
+.sidebar ul{
+  list-style:none;
+  padding:0;
+}
+
+.sidebar li{
+  padding:12px 20px;
+  cursor:pointer;
+}
+
+.sidebar li:hover,
+.sidebar .active{
+  background:#1e293b;
+}
+
+/* main */
+.main{
+  flex:1;
+  margin-left:0;
+  transition:.3s;
+}
+
+.main.shift{
+  margin-left:240px;
+}
+
+/* topbar */
+.topbar{
+  background:white;
+  padding:15px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+
+.menu-btn{
+  font-size:22px;
+  cursor:pointer;
+}
+
+.logout{
+  background:#2563eb;
+  border:none;
+  color:white;
+  padding:6px 14px;
+  border-radius:20px;
+  cursor:pointer;
+}
+
+/* content */
+.content{
+  padding:25px;
+}
+
+.card{
+  background:white;
+  padding:18px;
+  border-radius:10px;
+  margin-bottom:15px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;
+  margin-bottom:15px;
+}
+
+.summary-card{
+  background:white;
+  padding:16px;
+  border-radius:8px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+
+.summary-card strong{
+  display:block;
+  font-size:24px;
+  margin-bottom:4px;
+}
+
+.summary-card span{
+  color:#64748b;
+  font-size:13px;
+  font-weight:700;
+}
+
+.deadline-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+
+.section-head h3{
+  margin:0;
+}
+
+.roster-textarea{
+  width:100%;
+  min-height:180px;
+  border:1px solid #d1d5db;
+  border-radius:10px;
+  padding:12px;
+  font-size:14px;
+  font-family:inherit;
+  resize:vertical;
+}
+
+.roster-note{
+  margin:8px 0 0;
+  color:#64748b;
+  font-size:13px;
+}
+
+.roster-stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:12px;
+  margin-bottom:14px;
+}
+
+.roster-stat{
+  border:1px solid #e5e7eb;
+  border-radius:10px;
+  padding:14px;
+  background:#f8fafc;
+}
+
+.roster-stat strong{
+  display:block;
+  font-size:24px;
+  margin-bottom:4px;
+}
+
+.section-actions{
+  position:relative;
+  display:flex;
+  flex-wrap:wrap;
+}
+
+.print-btn{
+  margin-top:0 !important;
+  background:#0f172a;
+  color:#fff;
+}
+
+.print-btn:hover{
+  background:#1e293b;
+}
+
+.print-menu{
+  position:absolute;
+  top:100%;
+  right:0;
+  min-width:170px;
+  background:#fff;
+  border:1px solid #e5e7eb;
+  border-radius:10px;
+  box-shadow:0 14px 28px rgba(15,23,42,.16);
+  padding:8px;
+  display:none;
+  z-index:30;
+}
+
+.print-menu.open{
+  display:block;
+}
+
+.print-menu button{
+  width:100%;
+  border:none;
+  background:transparent;
+  text-align:left;
+  padding:10px 12px;
+  border-radius:8px;
+  cursor:pointer;
+  color:#111827;
+  font-weight:600;
+}
+
+.print-menu button:hover{
+  background:#f3f4f6;
+}
+
+.print-meta{
+  display:none;
+}
+
+input, select{
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  border-radius:8px;
+  border:1px solid #ddd;
+}
+
+button.action{
+  margin-top:12px;
+  padding:8px 14px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+.add-btn{ background:#16a34a; color:white; }
+.edit-btn{ background:#2563eb; color:white; margin-right:6px;}
+.delete-btn{ background:#dc2626; color:white;}
+
+.subject{
+  border-bottom:1px solid #eee;
+  padding:10px 0;
+}
+
+.subject:last-child{ border-bottom:none; }
+
+.subject-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.subject-copy{
+  min-width:0;
+}
+
+.subject-menu{
+  position:relative;
+  flex-shrink:0;
+}
+
+.subject-menu-trigger{
+  border:none;
+  background:#f3f4f6;
+  color:#111827;
+  width:34px;
+  height:34px;
+  border-radius:999px;
+  cursor:pointer;
+  font-size:20px;
+  line-height:1;
+}
+
+.subject-menu-dropdown{
+  position:absolute;
+  top:40px;
+  right:0;
+  min-width:140px;
+  background:#fff;
+  border:1px solid #e5e7eb;
+  border-radius:10px;
+  box-shadow:0 12px 30px rgba(15,23,42,.12);
+  padding:8px;
+  display:none;
+  z-index:20;
+}
+
+.subject-menu.open .subject-menu-dropdown{
+  display:block;
+}
+
+.subject-menu-dropdown button{
+  width:100%;
+  margin-top:0;
+  text-align:left;
+}
+
+.empty{
+  text-align:center;
+  color:#666;
+}
+
+.group-title{
+  margin:16px 0 8px;
+  font-size:14px;
+  font-weight:700;
+  color:#111827;
+}
+
+.badge{
+  display:inline-block;
+  font-size:11px;
+  font-weight:700;
+  padding:2px 8px;
+  border-radius:999px;
+  margin-bottom:6px;
+}
+
+.badge-admin{
+  background:#dbeafe;
+  color:#1e3a8a;
+}
+
+.badge-student{
+  background:#dcfce7;
+  color:#166534;
+}
+
+.filters{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:10px 0 14px;
+}
+
+.status-msg{
+  margin-top:10px;
+  font-size:13px;
+  font-weight:700;
+  color:#14532d;
+}
+
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.45);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:30;
+}
+
+.modal-backdrop.open{
+  display:flex;
+}
+
+.modal{
+  width:100%;
+  max-width:420px;
+  background:#fff;
+  border-radius:12px;
+  padding:16px;
+  box-shadow:0 12px 30px rgba(15,23,42,.18);
+}
+
+.modal h3{margin:0 0 12px}
+.modal-actions{
+  margin-top:12px;
+  text-align:right;
+}
+
+.edit-grid{
+  display:grid;
+  gap:10px;
+}
+
+.edit-error{
+  margin-top:8px;
+  color:#b91c1c;
+  font-size:13px;
+  font-weight:700;
+}
+
+.site-popup{
+  position:fixed;
+  top:20px;
+  right:20px;
+  width:min(360px, calc(100vw - 32px));
+  background:#ffffff;
+  border-left:5px solid #16a34a;
+  border-radius:14px;
+  box-shadow:0 16px 40px rgba(15,23,42,.18);
+  padding:14px 16px;
+  display:none;
+  z-index:80;
+}
+
+.site-popup.open{
+  display:block;
+}
+
+.site-popup.error{
+  border-left-color:#dc2626;
+}
+
+.site-popup-title{
+  font-size:14px;
+  font-weight:800;
+  color:#0f172a;
+  margin-bottom:4px;
+}
+
+.site-popup-message{
+  font-size:14px;
+  line-height:1.5;
+  color:#334155;
+}
+
+@media print{
+  body{
+    background:#fff;
+  }
+
+  .sidebar,
+  .topbar,
+  .summary-grid,
+  #addSection,
+  #manageSection,
+  #classSection,
+  #usersStudentsSection,
+  #usersAdminsSection,
+  #pendingFeedbackSection,
+  #deadlineSection,
+  #anonymousSection,
+  .profile-menu,
+  .modal-backdrop,
+  .site-popup,
+  .print-btn,
+  .filters{
+    display:none !important;
+  }
+
+  .dashboard,
+  .main,
+  .content{
+    display:block;
+    margin:0;
+    padding:0;
+  }
+
+  #feedbackSection{
+    display:block !important;
+  }
+
+  #feedbackSection .card{
+    box-shadow:none;
+    border:1px solid #d1d5db;
+    break-inside:avoid;
+    margin-bottom:14px;
+  }
+
+  .print-meta{
+    display:block;
+    margin-bottom:14px;
+    color:#111827;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <h3 id="panelTitle">Admin Panel</h3>
+    <div class="profile-wrap sidebar-profile">
+      <button class="profile-trigger" id="adminAvatarBtn" type="button">
+        <span class="avatar-btn"><span id="adminAvatarInitial">A</span></span>
+        <span class="profile-text">
+          <span class="profile-name" id="adminProfileName">Admin</span>
+          <span class="profile-label">Profile</span>
+        </span>
+      </button>
+      <div class="profile-menu" id="adminProfileMenu">
+        <button type="button" onclick="openAdminProfile()">View Details</button>
+        <button type="button" onclick="openAdminEditProfile()">Change Details</button>
+        <button type="button" class="danger" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <ul>
+      <li data-section="add" id="navAdd" onclick="showSection('add')">Add Course</li>
+      <li data-section="manage" id="navManage" onclick="showSection('manage')">Manage Courses</li>
+      <li data-section="class" id="classTeacherNavItem" onclick="showSection('class')">Class Teacher</li>
+      <li data-section="teacher-roster" id="teacherRosterNavItem" onclick="showSection('teacher-roster')">My Class Roster</li>
+      <li data-section="users-students" id="usersStudentsNavItem" onclick="showSection('users-students')">Registered Students</li>
+      <li data-section="users-admins" id="usersAdminsNavItem" onclick="showSection('users-admins')">Registered Admins</li>
+      <li data-section="feedback" id="navFeedback" onclick="showSection('feedback')">View Feedback</li>
+      <li data-section="pending-feedback" id="navPendingFeedback" onclick="showSection('pending-feedback')">Pending Feedback</li>
+      <li data-section="deadline" id="navDeadline" onclick="showSection('deadline')">Feedback Deadline</li>
+      <li data-section="anonymous" id="navAnonymous" onclick="showSection('anonymous')">Anonymous Messages</li>
+    </ul>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="main">
+
+    <div class="topbar">
+      <span class="menu-btn" onclick="toggleMenu()">☰</span>
+      <strong id="adminName"></strong>
+    </div>
+
+    <div class="content">
+      <div class="summary-grid">
+        <div class="summary-card">
+          <strong id="summaryStudents">0</strong>
+          <span>Total Students</span>
+        </div>
+        <div class="summary-card">
+          <strong id="summarySubjects">0</strong>
+          <span>Total Subjects</span>
+        </div>
+        <div class="summary-card">
+          <strong id="summarySubmitted">0</strong>
+          <span>Feedback Submitted</span>
+        </div>
+        <div class="summary-card">
+          <strong id="summaryPending">0</strong>
+          <span>Pending Feedback</span>
+        </div>
+      </div>
+
+      <!-- ADD COURSE -->
+      <div id="addSection">
+        <div class="card">
+          <h3>Add Subject</h3>
+
+          <select id="year">
+            <option value="">Select Year</option>
+            <option>1st Year</option>
+            <option>2nd Year</option>
+            <option>3rd Year</option>
+            <option>4th Year</option>
+          </select>
+
+          <select id="dept">
+            <option value="">Select Department</option>
+            <option>Computer Engineering</option>
+            <option>Computer Science Engineering</option>
+            <option>Electronics and Computer Engineering</option>
+            <option>Mechanical Engineering</option>
+          </select>
+
+          <input id="code" placeholder="Subject Code">
+          <input id="name" placeholder="Subject Name">
+          <select id="subjectTeacherSelect">
+            <option value="">Select Subject Teacher</option>
+          </select>
+
+          <button class="action add-btn" id="subjectSubmitBtn" onclick="addSubject()">Add Subject</button>
+        </div>
+      </div>
+
+      <!-- MANAGE -->
+      <div id="manageSection" style="display:none;">
+        <div class="card">
+          <h3>Manage Subjects</h3>
+          <div class="filters">
+            <select id="manageYearFilter" onchange="loadSubjects()">
+              <option value="">All Years</option>
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option>3rd Year</option>
+              <option>4th Year</option>
+            </select>
+            <select id="manageDeptFilter" onchange="loadSubjects()">
+              <option value="">All Departments</option>
+              <option>Computer Engineering</option>
+              <option>Computer Science Engineering</option>
+              <option>Electronics and Computer Engineering</option>
+              <option>Mechanical Engineering</option>
+            </select>
+          </div>
+          <div id="subjectList"></div>
+        </div>
+      </div>
+
+      <!-- CLASS TEACHER -->
+      <div id="classSection" style="display:none;">
+        <div class="card">
+          <h3>Assign Class Teacher</h3>
+          <div class="filters">
+            <select id="classYear">
+              <option value="">Select Year</option>
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option>3rd Year</option>
+              <option>4th Year</option>
+            </select>
+            <select id="classDept" onchange="populateClassTeacherForm()">
+              <option value="">Select Department</option>
+              <option>Computer Engineering</option>
+              <option>Computer Science Engineering</option>
+              <option>Electronics and Computer Engineering</option>
+              <option>Mechanical Engineering</option>
+            </select>
+          </div>
+          <select id="classTeacherSelect"></select>
+          <button class="action add-btn" onclick="assignClassTeacher()">Assign</button>
+          <div id="classStatus" class="status-msg"></div>
+        </div>
+
+        <div class="card">
+          <h3>Current Class Teachers</h3>
+          <div id="classTeacherList"></div>
+        </div>
+      </div>
+
+      <!-- REGISTERED STUDENTS -->
+      <div id="usersStudentsSection" style="display:none;">
+        <div class="card" id="classTeacherRosterCard" style="display:none;">
+          <h3>Class Teacher Roll List</h3>
+          <div id="classTeacherRosterInfo" class="status-msg" style="margin-bottom:10px;color:#0f172a;"></div>
+          <textarea id="classTeacherRosterInput" class="roster-textarea" placeholder="Enter one student ID per line"></textarea>
+          <p class="roster-note">Enter roll numbers one per line. Save to compare your assigned class list against registered student accounts.</p>
+          <button class="action add-btn" type="button" onclick="saveClassTeacherRoster()">Save Roll List</button>
+          <div id="classTeacherRosterStatus" class="status-msg"></div>
+          <div class="roster-stats">
+            <div class="roster-stat">
+              <strong id="classTeacherRosterTotalCount">0</strong>
+              <span>Total roll numbers</span>
+            </div>
+            <div class="roster-stat">
+              <strong id="classTeacherRosterRegisteredCount">0</strong>
+              <span>Registered</span>
+            </div>
+            <div class="roster-stat">
+              <strong id="classTeacherRosterMissingCount">0</strong>
+              <span>Not registered</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="hodRosterCard">
+          <h3>HOD Student Roll List</h3>
+          <div class="filters">
+            <select id="usersYearFilter" onchange="updateUserStudentsSection()">
+              <option value="">Select Year</option>
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option>3rd Year</option>
+              <option>4th Year</option>
+            </select>
+            <select id="usersDeptFilter" onchange="updateUserStudentsSection()">
+              <option value="">Select Department</option>
+              <option>Computer Engineering</option>
+              <option>Computer Science Engineering</option>
+              <option>Electronics and Computer Engineering</option>
+              <option>Mechanical Engineering</option>
+            </select>
+            <select id="usersStudentsView" onchange="updateUserStudentsSection()">
+              <option value="registered">Registered Students</option>
+              <option value="non-registered">Non Registered Students</option>
+            </select>
+          </div>
+          <textarea id="hodRosterInput" class="roster-textarea" placeholder="Enter one student ID per line"></textarea>
+          <p class="roster-note">Enter roll numbers one per line. Save to compare against registered student accounts.</p>
+          <button class="action add-btn" type="button" onclick="saveHodRoster()">Save Roll List</button>
+          <div id="hodRosterStatus" class="status-msg"></div>
+          <div class="roster-stats">
+            <div class="roster-stat">
+              <strong id="hodRosterTotalCount">0</strong>
+              <span>Total roll numbers</span>
+            </div>
+            <div class="roster-stat">
+              <strong id="hodRosterRegisteredCount">0</strong>
+              <span>Registered</span>
+            </div>
+            <div class="roster-stat">
+              <strong id="hodRosterMissingCount">0</strong>
+              <span>Not registered</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="registeredStudentsCard">
+          <h3>Registered Students</h3>
+          <div id="usersStudentsList"></div>
+        </div>
+
+        <div class="card" id="hodMissingCard">
+          <h3>Non-Registered Students</h3>
+          <div id="hodRosterMissingList"></div>
+        </div>
+
+        <div class="card" id="classTeacherMissingCard" style="display:none;">
+          <h3>Non-Registered Students</h3>
+          <div id="classTeacherMissingList"></div>
+        </div>
+      </div>
+
+      <!-- TEACHER ROSTER -->
+      <div id="teacherRosterSection" style="display:none;">
+        <div class="card">
+          <h3>My Class Roster</h3>
+          <div id="teacherRosterAssignment" class="status-msg" style="margin-bottom:10px;color:#0f172a;"></div>
+          <textarea id="teacherRosterInput" class="roster-textarea" placeholder="Enter one student name per line"></textarea>
+          <p class="roster-note">Add the full class list here. The system will compare it with registered student accounts and show who has not registered yet.</p>
+          <button class="action add-btn" type="button" onclick="saveTeacherRoster()">Save Class List</button>
+          <div id="teacherRosterStatus" class="status-msg"></div>
+        </div>
+
+        <div class="card">
+          <div class="roster-stats">
+            <div class="roster-stat">
+              <strong id="rosterTotalCount">0</strong>
+              <span>Total in class list</span>
+            </div>
+            <div class="roster-stat">
+              <strong id="rosterRegisteredCount">0</strong>
+              <span>Registered students</span>
+            </div>
+            <div class="roster-stat">
+              <strong id="rosterMissingCount">0</strong>
+              <span>Not registered</span>
+            </div>
+          </div>
+          <h3 style="margin-top:0;">Students Not Registered</h3>
+          <div id="teacherRosterMissingList"></div>
+        </div>
+      </div>
+
+      <!-- REGISTERED ADMINS -->
+      <div id="usersAdminsSection" style="display:none;">
+        <div class="card">
+          <h3>Registered Admins</h3>
+          <div id="usersAdminsList"></div>
+        </div>
+      </div>
+
+      <!-- FEEDBACK -->
+      <div id="feedbackSection" style="display:none;">
+        <div class="card">
+          <div class="section-head">
+            <h3>Student Feedback</h3>
+            <div class="section-actions">
+              <button class="action print-btn" id="feedbackPrintBtn" type="button" onclick="toggleFeedbackPrintMenu(event)">Print Feedback</button>
+              <div class="print-menu" id="feedbackPrintMenu">
+                <button type="button" onclick="printFeedbackSection()">Print</button>
+                <button type="button" onclick="saveFeedbackAsPdf()">Make PDF</button>
+              </div>
+            </div>
+          </div>
+          <div class="print-meta" id="feedbackPrintMeta"></div>
+          <div class="filters">
+            <select id="feedbackYearFilter" onchange="loadFeedback()">
+              <option value="">All Years</option>
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option>3rd Year</option>
+              <option>4th Year</option>
+            </select>
+            <select id="feedbackDeptFilter" onchange="loadFeedback()">
+              <option value="">All Departments</option>
+              <option>Computer Engineering</option>
+              <option>Computer Science Engineering</option>
+              <option>Electronics and Computer Engineering</option>
+              <option>Mechanical Engineering</option>
+            </select>
+          </div>
+          <div id="feedbackList"></div>
+        </div>
+
+        <div class="card" id="labFeedbackCard">
+          <h3>Classroom / Lab Feedback</h3>
+          <div id="labFeedbackList"></div>
+        </div>
+      </div>
+
+      <div id="pendingFeedbackSection" style="display:none;">
+        <div class="card">
+          <h3>Pending Feedback</h3>
+          <div class="filters">
+            <select id="pendingFeedbackYearFilter" onchange="loadPendingFeedback()">
+              <option value="">All Years</option>
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option>3rd Year</option>
+              <option>4th Year</option>
+            </select>
+            <select id="pendingFeedbackDeptFilter" onchange="loadPendingFeedback()">
+              <option value="">All Departments</option>
+              <option>Computer Engineering</option>
+              <option>Computer Science Engineering</option>
+              <option>Electronics and Computer Engineering</option>
+              <option>Mechanical Engineering</option>
+            </select>
+          </div>
+          <div id="pendingFeedbackList"></div>
+        </div>
+      </div>
+
+      <div id="deadlineSection" style="display:none;">
+        <div class="card">
+          <h3>Feedback Deadline</h3>
+          <p id="deadlineStatus" class="status-msg"></p>
+          <input id="feedbackDeadlineInput" type="date">
+          <div class="deadline-actions">
+            <button class="action add-btn" type="button" onclick="saveFeedbackDeadline()">Save Deadline</button>
+            <button class="action delete-btn" type="button" onclick="clearFeedbackDeadline()">Clear Deadline</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="anonymousSection" style="display:none;">
+        <div class="card">
+          <h3>Anonymous Messages</h3>
+          <div id="anonymousList"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="adminProfileModal">
+  <div class="modal">
+    <h3>Admin Profile</h3>
+    <div><strong>Name:</strong> <span id="adminViewName">-</span></div>
+    <div><strong>ID:</strong> <span id="adminViewId">-</span></div>
+    <div><strong>Email:</strong> <span id="adminViewEmail">-</span></div>
+    <div><strong>Phone:</strong> <span id="adminViewPhone">-</span></div>
+    <div><strong>Role:</strong> <span id="adminViewRole">-</span></div>
+    <div><strong>Department:</strong> <span id="adminViewDept">-</span></div>
+    <div class="modal-actions">
+      <button class="action edit-btn" type="button" onclick="closeAdminProfile()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="adminEditModal">
+  <div class="modal">
+    <h3>Change Details</h3>
+    <div class="edit-grid">
+      <input id="adminEditName" type="text" placeholder="Full Name">
+      <input id="adminEditEmail" type="email" placeholder="Email">
+      <input id="adminEditPhone" type="text" placeholder="Phone Number">
+      <select id="adminEditRole">
+        <option value="">Select Role</option>
+        <option value="Teacher">Teacher</option>
+        <option value="Office">Office</option>
+        <option value="HOD">HOD</option>
+      </select>
+      <select id="adminEditDept" style="display:none;">
+        <option value="">Select Department</option>
+        <option>Computer Engineering</option>
+        <option>Computer Science Engineering</option>
+        <option>Electronics and Computer Engineering</option>
+        <option>Mechanical Engineering</option>
+      </select>
+    </div>
+    <div id="adminEditError" class="edit-error"></div>
+    <div class="modal-actions">
+      <button class="action delete-btn" type="button" onclick="closeAdminEditProfile()">Cancel</button>
+      <button class="action add-btn" type="button" onclick="saveAdminProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="site-popup" id="sitePopup" role="status" aria-live="polite">
+  <div class="site-popup-title" id="sitePopupTitle">Message</div>
+  <div class="site-popup-message" id="sitePopupMessage"></div>
+</div>
+
+<script>
+
+// check login
+let admin = JSON.parse(localStorage.getItem("loggedInAdmin"));
+if(!admin){
+  window.location.href="admin-login.html";
+}
+let isPrincipal = false;
+let isHod = false;
+let isTeacher = false;
+let canManageSubjects = false;
+let canAssignClassTeachers = false;
+let adminDept = "";
+const escapeHtml = text => String(text || "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;")
+  .replace(/'/g, "&#39;");
+
+function refreshAdminAccessState(){
+  const role = String(admin.role || "").trim().toLowerCase();
+  isPrincipal = String(admin.id || "").trim() === "1311" || role === "principal";
+  isHod = role === "hod";
+  isTeacher = role === "teacher";
+  canManageSubjects = isHod;
+  canAssignClassTeachers = isPrincipal || isHod;
+  adminDept = String(admin.dept || "").trim();
+}
+
+refreshAdminAccessState();
+
+const adminAvatarBtn = document.getElementById("adminAvatarBtn");
+const adminProfileMenu = document.getElementById("adminProfileMenu");
+const sitePopup = document.getElementById("sitePopup");
+const sitePopupTitle = document.getElementById("sitePopupTitle");
+const sitePopupMessage = document.getElementById("sitePopupMessage");
+let sitePopupTimer = null;
+
+function showSitePopup(message, type){
+  if(!sitePopup || !sitePopupMessage || !sitePopupTitle) return;
+  sitePopup.classList.remove("error");
+  if(type === "error"){
+    sitePopup.classList.add("error");
+    sitePopupTitle.textContent = "Please check";
+  } else {
+    sitePopupTitle.textContent = "Success";
+  }
+  sitePopupMessage.textContent = message;
+  sitePopup.classList.add("open");
+  if(sitePopupTimer){
+    clearTimeout(sitePopupTimer);
+  }
+  sitePopupTimer = setTimeout(() => {
+    sitePopup.classList.remove("open");
+  }, 3200);
+}
+
+function renderAdminProfile(){
+  const name = String(admin.name || "").trim() || "Admin";
+  const id = String(admin.id || "").trim() || "-";
+  const email = String(admin.email || "").trim() || "-";
+  const phone = String(admin.phone || "").trim() || "-";
+  const role = String(admin.role || "").trim() || (isPrincipal ? "Principal" : "Admin");
+  const dept = String(admin.dept || "").trim() || "-";
+
+  document.getElementById("adminProfileName").textContent = name;
+  document.getElementById("adminAvatarInitial").textContent = name.charAt(0).toUpperCase();
+
+  document.getElementById("adminViewName").textContent = name;
+  document.getElementById("adminViewId").textContent = id;
+  document.getElementById("adminViewEmail").textContent = email;
+  document.getElementById("adminViewPhone").textContent = phone;
+  document.getElementById("adminViewRole").textContent = role;
+  document.getElementById("adminViewDept").textContent = dept;
+
+  const adminNameLabel = document.getElementById("adminName");
+  if(adminNameLabel){
+    adminNameLabel.textContent = "Welcome, " + name;
+  }
+}
+
+function applyPrincipalAccessControl(){
+  const panelTitle = document.getElementById("panelTitle");
+  const addNav = document.getElementById("navAdd");
+  const manageNav = document.getElementById("navManage");
+  const classNav = document.getElementById("classTeacherNavItem");
+  const teacherRosterNav = document.getElementById("teacherRosterNavItem");
+  const usersStudentsNav = document.getElementById("usersStudentsNavItem");
+  const usersAdminsNav = document.getElementById("usersAdminsNavItem");
+  const pendingNav = document.getElementById("navPendingFeedback");
+  const deadlineNav = document.getElementById("navDeadline");
+  const anonymousNav = document.getElementById("navAnonymous");
+  if(addNav){
+    addNav.style.display = canManageSubjects ? "" : "none";
+  }
+  if(manageNav){
+    manageNav.style.display = canManageSubjects ? "" : "none";
+  }
+  if(classNav){
+    classNav.style.display = canAssignClassTeachers && !isTeacher ? "" : "none";
+  }
+  if(teacherRosterNav){
+    teacherRosterNav.style.display = isTeacher && getMyClassTeacherAssignment() ? "" : "none";
+  }
+  if(usersStudentsNav){
+    usersStudentsNav.style.display = isTeacher ? "none" : "";
+  }
+  if(usersAdminsNav){
+    usersAdminsNav.style.display = isPrincipal ? "" : "none";
+  }
+  if(pendingNav){
+    pendingNav.style.display = isTeacher ? "none" : "";
+  }
+  if(deadlineNav){
+    deadlineNav.style.display = isTeacher ? "none" : "";
+  }
+  if(anonymousNav){
+    anonymousNav.style.display = "";
+  }
+  if(panelTitle){
+    panelTitle.textContent = isPrincipal ? "Principal Panel" : (isHod ? "HOD Panel" : (isTeacher ? "Teacher Panel" : "Admin Panel"));
+  }
+}
+
+function toggleAdminEditDept(){
+  const role = String(document.getElementById("adminEditRole")?.value || "").trim();
+  const deptInput = document.getElementById("adminEditDept");
+  if(!deptInput) return;
+  if(role === "HOD"){
+    deptInput.style.display = "";
+  } else {
+    deptInput.style.display = "none";
+    deptInput.value = "";
+  }
+}
+
+function syncClassDeptForCurrentAdmin(){
+  const deptSelect = document.getElementById("classDept");
+  if(!deptSelect) return;
+  if(isHod){
+    deptSelect.value = adminDept;
+    deptSelect.disabled = true;
+  } else {
+    deptSelect.disabled = false;
+  }
+}
+
+function syncSubjectDeptForCurrentAdmin(){
+  const deptSelect = document.getElementById("dept");
+  const manageDeptFilter = document.getElementById("manageDeptFilter");
+  if(deptSelect){
+    if(isHod && adminDept){
+      deptSelect.value = adminDept;
+      deptSelect.disabled = true;
+    } else {
+      deptSelect.disabled = false;
+    }
+  }
+  if(manageDeptFilter){
+    if(isHod && adminDept){
+      manageDeptFilter.value = adminDept;
+      manageDeptFilter.disabled = true;
+    } else {
+      manageDeptFilter.disabled = false;
+    }
+  }
+}
+
+function buildDeleteButton(label, attrs = {}){
+  const extraClass = String(attrs.class || "").trim();
+  const buttonClass = ["action", "delete-btn", extraClass].filter(Boolean).join(" ");
+  const cleanAttrs = { ...attrs };
+  delete cleanAttrs.class;
+  const attrString = Object.entries(cleanAttrs)
+    .map(([key, value]) => `${key}="${escapeHtml(value)}"`)
+    .join(" ");
+  return `<button class="${buttonClass}" ${attrString} type="button">${escapeHtml(label)}</button>`;
+}
+
+let sharedCourses = JSON.parse(localStorage.getItem("courses") || "[]");
+
+async function refreshSharedCourses(){
+  try {
+    const { fetchCourses } = await import("./cloud-data.js");
+    sharedCourses = await fetchCourses();
+  } catch (error) {
+    console.error("Course sync failed:", error);
+    sharedCourses = JSON.parse(localStorage.getItem("courses") || "[]");
+  }
+  localStorage.setItem("courses", JSON.stringify(sharedCourses));
+  return sharedCourses;
+}
+
+function getSharedCourses(){
+  sharedCourses = JSON.parse(localStorage.getItem("courses") || "[]");
+  return sharedCourses;
+}
+
+function isGlobalSubject(sub){
+  return String(sub.visibility || "").toLowerCase() === "all" ||
+    String(sub.ownerRole || "").toLowerCase() === "principal" ||
+    String(sub.ownerId || "").trim() === "1311";
+}
+
+function isCourseForCurrentAdmin(sub){
+  const teacherName = String(sub.teacher || "").trim().toLowerCase();
+  const myName = String(admin.name || "").trim().toLowerCase();
+  const ownerId = String(sub.ownerId || "").trim();
+  const teacherId = String(sub.teacherId || sub.teacher_id || "").trim();
+  const myId = String(admin.id || "").trim();
+  const courseDept = String(sub.dept || "").trim();
+  if(isPrincipal) return true;
+  if(isHod) return (adminDept && courseDept === adminDept) || ownerId === myId;
+  if(isTeacher) return teacherId ? teacherId === myId : teacherName === myName;
+  return ownerId ? ownerId === myId : teacherName === myName;
+}
+
+function feedbackMatchesCourseAndStudent(feedback, course, student){
+  const feedbackCode = String(feedback.courseCode || "").trim();
+  const courseCode = String(course.code || "").trim();
+  const feedbackTeacher = String(feedback.teacher || "").trim().toLowerCase();
+  const courseTeacher = String(course.teacher || "").trim().toLowerCase();
+  const feedbackStudentId = String(feedback.authorId || feedback.studentId || "").trim();
+  const studentId = String(student.id || "").trim();
+
+  return feedbackStudentId === studentId &&
+    feedbackCode === courseCode &&
+    (!feedbackTeacher || !courseTeacher || feedbackTeacher === courseTeacher);
+}
+
+function studentCanAccessCourse(studentItem, course){
+  return isGlobalSubject(course) || (
+    String(studentItem.year || "").trim() === String(course.year || "").trim() &&
+    String(studentItem.dept || "").trim() === String(course.dept || "").trim()
+  );
+}
+
+function getFeedbackDeadline(){
+  return String(localStorage.getItem("feedbackDeadline") || "").trim();
+}
+
+function formatDeadlineLabel(value){
+  if(!value) return "No deadline set.";
+  const parts = value.split("-");
+  if(parts.length !== 3) return "Deadline: " + value;
+  return "Deadline: " + parts[2] + "/" + parts[1] + "/" + parts[0];
+}
+
+function renderFeedbackDeadline(){
+  const deadline = getFeedbackDeadline();
+  const input = document.getElementById("feedbackDeadlineInput");
+  const status = document.getElementById("deadlineStatus");
+  if(input) input.value = deadline;
+  if(status) status.textContent = formatDeadlineLabel(deadline);
+}
+
+function saveFeedbackDeadline(){
+  const input = document.getElementById("feedbackDeadlineInput");
+  const value = String(input?.value || "").trim();
+  if(!value){
+    showSitePopup("Select a feedback deadline.", "error");
+    return;
+  }
+  localStorage.setItem("feedbackDeadline", value);
+  renderFeedbackDeadline();
+  showSitePopup("Feedback deadline saved.");
+}
+
+function clearFeedbackDeadline(){
+  localStorage.removeItem("feedbackDeadline");
+  renderFeedbackDeadline();
+  showSitePopup("Feedback deadline cleared.");
+}
+
+function renderAdminSummary(){
+  const courses = JSON.parse(localStorage.getItem("courses") || "[]").filter(isCourseForCurrentAdmin);
+  const students = JSON.parse(localStorage.getItem("students") || "[]");
+  const feedbackData = JSON.parse(localStorage.getItem("feedbackData") || "[]");
+  const relevantStudents = students.filter(studentItem =>
+    courses.some(course => studentCanAccessCourse(studentItem, course))
+  );
+  const submittedCount = feedbackData.filter(feedback =>
+    courses.some(course =>
+      feedbackMatchesCourseAndStudent(feedback, course, { id: feedback.authorId || feedback.studentId || "" })
+    )
+  ).length;
+  const pendingCount = courses.reduce((total, course) => {
+    const targetStudents = students.filter(studentItem => studentCanAccessCourse(studentItem, course));
+    const pendingForCourse = targetStudents.filter(studentItem =>
+      !feedbackData.some(feedback => feedbackMatchesCourseAndStudent(feedback, course, studentItem))
+    ).length;
+    return total + pendingForCourse;
+  }, 0);
+
+  document.getElementById("summaryStudents").textContent = isPrincipal ? students.length : relevantStudents.length;
+  document.getElementById("summarySubjects").textContent = courses.length;
+  document.getElementById("summarySubmitted").textContent = submittedCount;
+  document.getElementById("summaryPending").textContent = pendingCount;
+}
+
+adminAvatarBtn.addEventListener("click", function(e){
+  e.stopPropagation();
+  adminProfileMenu.classList.toggle("open");
+});
+
+document.addEventListener("click", function(){
+  adminProfileMenu.classList.remove("open");
+});
+
+function openAdminProfile(){
+  adminProfileMenu.classList.remove("open");
+  document.getElementById("adminProfileModal").classList.add("open");
+}
+
+function closeAdminProfile(){
+  document.getElementById("adminProfileModal").classList.remove("open");
+}
+
+function openAdminEditProfile(){
+  adminProfileMenu.classList.remove("open");
+  document.getElementById("adminEditName").value = admin.name || "";
+  document.getElementById("adminEditEmail").value = admin.email || "";
+  document.getElementById("adminEditPhone").value = admin.phone || "";
+  document.getElementById("adminEditRole").value = admin.role || "";
+  document.getElementById("adminEditDept").value = admin.dept || "";
+  toggleAdminEditDept();
+  document.getElementById("adminEditError").textContent = "";
+  document.getElementById("adminEditModal").classList.add("open");
+}
+
+function closeAdminEditProfile(){
+  document.getElementById("adminEditModal").classList.remove("open");
+}
+
+function updateAdminNameReferences(adminId, oldName, newName){
+  const oldLower = String(oldName || "").trim().toLowerCase();
+
+  const courses = JSON.parse(localStorage.getItem("courses") || "[]");
+  const updatedCourses = courses.map(c => {
+    const teacherIdMatch = String(c.teacherId || c.teacher_id || "").trim() === adminId;
+    const teacherMatch = String(c.teacher || "").trim().toLowerCase() === oldLower;
+    return teacherIdMatch || teacherMatch ? { ...c, teacher: newName } : c;
+  });
+  localStorage.setItem("courses", JSON.stringify(updatedCourses));
+
+  const classTeachers = JSON.parse(localStorage.getItem("classTeachers") || "[]");
+  const updatedClassTeachers = classTeachers.map(ct => {
+    const teacherIdMatch = String(ct.teacherId || "").trim() === adminId;
+    const teacherNameMatch = String(ct.teacherName || "").trim().toLowerCase() === oldLower;
+    return teacherIdMatch || teacherNameMatch ? { ...ct, teacherName: newName } : ct;
+  });
+  localStorage.setItem("classTeachers", JSON.stringify(updatedClassTeachers));
+
+  const feedbackData = JSON.parse(localStorage.getItem("feedbackData") || "[]");
+  const updatedFeedbackData = feedbackData.map(f =>
+    String(f.teacher || "").trim().toLowerCase() === oldLower ? { ...f, teacher: newName } : f
+  );
+  localStorage.setItem("feedbackData", JSON.stringify(updatedFeedbackData));
+
+  const feedbacks = JSON.parse(localStorage.getItem("feedbacks") || "[]");
+  const updatedFeedbacks = feedbacks.map(f =>
+    String(f.teacher || "").trim().toLowerCase() === oldLower ? { ...f, teacher: newName } : f
+  );
+  localStorage.setItem("feedbacks", JSON.stringify(updatedFeedbacks));
+
+  const labFeedback = JSON.parse(localStorage.getItem("labFeedback") || "[]");
+  const updatedLabFeedback = labFeedback.map(f => {
+    const teacherIdMatch = String(f.teacherId || "").trim() === adminId;
+    const teacherNameMatch = String(f.teacherName || "").trim().toLowerCase() === oldLower;
+    return teacherIdMatch || teacherNameMatch ? { ...f, teacherName: newName } : f;
+  });
+  localStorage.setItem("labFeedback", JSON.stringify(updatedLabFeedback));
+
+  const anonymousMessages = JSON.parse(localStorage.getItem("anonymousMessages") || "[]");
+  const updatedAnonymous = anonymousMessages.map(m => {
+    const targetIdMatch = String(m.targetAdminId || "").trim() === adminId;
+    const targetNameMatch = String(m.targetAdminName || "").trim().toLowerCase() === oldLower;
+    return targetIdMatch || targetNameMatch ? { ...m, targetAdminName: newName } : m;
+  });
+  localStorage.setItem("anonymousMessages", JSON.stringify(updatedAnonymous));
+}
+
+function saveAdminProfile(){
+  const currentName = String(admin.name || "").trim();
+  const currentEmail = String(admin.email || "").trim();
+  const currentPhone = String(admin.phone || "").trim();
+  const currentRole = String(admin.role || "").trim();
+  const currentDept = String(admin.dept || "").trim();
+  const nameInput = String(document.getElementById("adminEditName").value || "").trim();
+  const emailInput = String(document.getElementById("adminEditEmail").value || "").trim();
+  const phoneInput = String(document.getElementById("adminEditPhone").value || "").trim();
+  const roleInput = String(document.getElementById("adminEditRole").value || "").trim();
+  const deptInput = String(document.getElementById("adminEditDept").value || "").trim();
+  const name = nameInput || currentName;
+  const email = emailInput || currentEmail;
+  const phone = phoneInput || currentPhone;
+  const role = roleInput || currentRole || (isPrincipal ? "principal" : "");
+  const dept = deptInput || currentDept;
+  const previousRole = String(admin.role || "").trim();
+  const previousDept = String(admin.dept || "").trim();
+  const error = document.getElementById("adminEditError");
+  const nameChanged = name !== currentName;
+  const emailChanged = email !== currentEmail;
+  const phoneChanged = phone !== currentPhone;
+  const roleChanged = role !== currentRole;
+  const deptChanged = dept !== currentDept;
+  error.textContent = "";
+
+  if((nameChanged || !currentName) && !/^[A-Za-z ]+$/.test(name)){
+    error.textContent = "Enter a valid name.";
+    return;
+  }
+  if((emailChanged || !currentEmail) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    error.textContent = "Enter a valid email.";
+    return;
+  }
+  if((phoneChanged || !currentPhone) && !/^\d{10}$/.test(phone)){
+    error.textContent = "Phone must be 10 digits.";
+    return;
+  }
+  if((roleChanged || !currentRole) && !["Teacher", "Office", "HOD", "principal"].includes(role)){
+    error.textContent = "Select a valid role.";
+    return;
+  }
+  if((roleChanged || deptChanged || !currentDept) && role === "HOD" && !dept){
+    error.textContent = "Select HOD department.";
+    return;
+  }
+
+  const oldName = String(admin.name || "").trim();
+  const adminId = String(admin.id || "").trim();
+
+  admin = { ...admin, name, email, phone, role, dept: role === "HOD" ? dept : "" };
+  localStorage.setItem("loggedInAdmin", JSON.stringify(admin));
+
+  const admins = JSON.parse(localStorage.getItem("admins") || "[]");
+  const idx = admins.findIndex(a => String(a.id || "").trim() === adminId);
+  if(idx !== -1){
+    admins[idx] = { ...admins[idx], name, email, phone, role, dept: role === "HOD" ? dept : "" };
+  } else {
+    admins.push({ ...admin });
+  }
+  localStorage.setItem("admins", JSON.stringify(admins));
+
+  if(String(oldName || "").trim().toLowerCase() !== String(name || "").trim().toLowerCase()){
+    updateAdminNameReferences(adminId, oldName, name);
+  }
+
+  document.getElementById("adminEditName").value = admin.name || "";
+  document.getElementById("adminEditEmail").value = admin.email || "";
+  document.getElementById("adminEditPhone").value = admin.phone || "";
+  document.getElementById("adminEditRole").value = admin.role || "";
+  document.getElementById("adminEditDept").value = admin.dept || "";
+  refreshAdminAccessState();
+  renderAdminProfile();
+  applyPrincipalAccessControl();
+  closeAdminEditProfile();
+  syncSubjectDeptForCurrentAdmin();
+  populateSubjectTeacherSelect();
+  populateClassTeacherForm();
+  loadClassTeachers();
+  loadSubjects();
+  loadFeedback();
+  loadLabFeedback();
+  loadAnonymousMessages();
+  renderAdminSummary();
+  if(previousRole !== role || previousDept !== String(admin.dept || "").trim()){
+    showSection(canManageSubjects ? "add" : "feedback", false);
+  }
+}
+
+renderAdminProfile();
+applyPrincipalAccessControl();
+
+// toggle menu
+function toggleMenu(){
+  sidebar.classList.toggle("active");
+  main.classList.toggle("shift");
+}
+
+function closeMenu(){
+  sidebar.classList.remove("active");
+  main.classList.remove("shift");
+}
+
+function toggleFeedbackPrintMenu(event){
+  event?.stopPropagation();
+  document.getElementById("feedbackPrintMenu")?.classList.toggle("open");
+}
+
+function closeFeedbackPrintMenu(){
+  document.getElementById("feedbackPrintMenu")?.classList.remove("open");
+}
+
+function updateFeedbackPrintMeta(){
+  const box = document.getElementById("feedbackPrintMeta");
+  if(!box) return;
+  const year = String(document.getElementById("feedbackYearFilter")?.value || "All Years");
+  const dept = String(document.getElementById("feedbackDeptFilter")?.value || "All Departments");
+  const name = String(admin.name || "").trim() || "Admin";
+  box.innerHTML = `
+    <strong>Feedback Report</strong><br>
+    Printed by: ${escapeHtml(name)}<br>
+    Filters: ${escapeHtml(year)} | ${escapeHtml(dept)}<br>
+    Printed on: ${escapeHtml(new Date().toLocaleString())}
+  `;
+}
+
+function printFeedbackSection(){
+  closeFeedbackPrintMenu();
+  updateFeedbackPrintMeta();
+  window.print();
+}
+
+function saveFeedbackAsPdf(){
+  closeFeedbackPrintMenu();
+  updateFeedbackPrintMeta();
+  window.print();
+}
+
+document.addEventListener("click", function(event){
+  if(event.target.closest(".section-actions")){
+    return;
+  }
+  closeFeedbackPrintMenu();
+});
+
+// logout
+function logout(){
+  localStorage.removeItem("loggedInAdmin");
+  window.location.href="admin-login.html";
+}
+
+// sections
+function showSection(section, shouldToggleMenu = true){
+  if((section === "add" || section === "manage") && !canManageSubjects){
+    section = "feedback";
+  }
+  if(section === "class" && !canAssignClassTeachers){
+    section = canManageSubjects ? "add" : "feedback";
+  }
+  if(section === "teacher-roster" && (!isTeacher || !getMyClassTeacherAssignment())){
+    section = "feedback";
+  }
+  if(section === "users-admins" && !isPrincipal){
+    section = canManageSubjects ? "add" : "feedback";
+  }
+  if(isTeacher && section !== "feedback" && section !== "anonymous" && section !== "teacher-roster"){
+    section = "feedback";
+  }
+
+  addSection.style.display = section==="add"?"block":"none";
+  manageSection.style.display = section==="manage"?"block":"none";
+  classSection.style.display = section==="class"?"block":"none";
+  teacherRosterSection.style.display = section==="teacher-roster"?"block":"none";
+  usersStudentsSection.style.display = section==="users-students"?"block":"none";
+  usersAdminsSection.style.display = section==="users-admins"?"block":"none";
+  feedbackSection.style.display = section==="feedback"?"block":"none";
+  pendingFeedbackSection.style.display = section==="pending-feedback"?"block":"none";
+  deadlineSection.style.display = section==="deadline"?"block":"none";
+  anonymousSection.style.display = section==="anonymous"?"block":"none";
+  document.querySelectorAll(".sidebar li").forEach(item => {
+    item.classList.toggle("active", item.dataset.section === section);
+  });
+  if(shouldToggleMenu) closeMenu();
+
+  renderAdminSummary();
+  if(section==="add"){
+    syncSubjectDeptForCurrentAdmin();
+    populateSubjectTeacherSelect();
+  }
+  if(section==="manage") {
+    syncSubjectDeptForCurrentAdmin();
+    loadSubjects();
+  }
+  if(section==="class" && canAssignClassTeachers) {
+    populateClassTeacherForm();
+    loadClassTeachers();
+  }
+  if(section==="users-students") {
+    loadStudents();
+    loadHodRoster();
+    loadClassTeacherRoster();
+    updateDisplayedStudentView();
+    const hodRosterCard = document.getElementById("hodRosterCard");
+    const hodMissingCard = document.getElementById("hodMissingCard");
+    const classTeacherRosterCard = document.getElementById("classTeacherRosterCard");
+    const classTeacherMissingCard = document.getElementById("classTeacherMissingCard");
+    if(hodRosterCard) hodRosterCard.style.display = (isHod || isPrincipal) ? "" : "none";
+    if(hodMissingCard) hodMissingCard.style.display = (isHod || isPrincipal) ? "" : "none";
+    if(classTeacherRosterCard) classTeacherRosterCard.style.display = isTeacher ? "" : "none";
+    if(classTeacherMissingCard) classTeacherMissingCard.style.display = isTeacher ? "" : "none";
+  }
+  if(section==="users-admins") loadAdmins();
+  if(section==="teacher-roster") loadTeacherRoster();
+  if(section==="feedback") {
+    loadFeedback();
+    const labCard = document.getElementById("labFeedbackCard");
+    if(labCard) labCard.style.display = isTeacher ? "none" : "";
+    if(!isTeacher) loadLabFeedback();
+  }
+  if(section==="pending-feedback") loadPendingFeedback();
+  if(section==="deadline") renderFeedbackDeadline();
+  if(section==="anonymous") loadAnonymousMessages();
+}
+
+renderAdminSummary();
+renderFeedbackDeadline();
+showSection(canManageSubjects ? "add" : "feedback", false);
+
+function getClassTeachers(){
+  return JSON.parse(localStorage.getItem("classTeachers") || "[]");
+}
+
+function getMyClassTeacherAssignment(){
+  if(!isTeacher) return null;
+  const myId = String(admin?.id || "").trim();
+  const myName = String(admin?.name || "").trim().toLowerCase();
+  return getClassTeachers().find(ct => {
+    const teacherId = String(ct.teacherId || "").trim();
+    const teacherName = String(ct.teacherName || "").trim().toLowerCase();
+    return (teacherId && teacherId === myId) || (!teacherId && teacherName === myName);
+  }) || null;
+}
+
+function getRosterStorageKey(){
+  const assignment = getMyClassTeacherAssignment();
+  if(!assignment) return "";
+  return [
+    "classRoster",
+    String(assignment.teacherId || admin?.id || "").trim(),
+    String(assignment.year || "").trim(),
+    String(assignment.dept || "").trim()
+  ].join("__");
+}
+
+function parseRosterNames(rawValue){
+  return String(rawValue || "")
+    .split(/\r?\n/)
+    .map(line => line.replace(/^\s*\d+[\).\-\s]+/, "").trim())
+    .filter(Boolean);
+}
+
+function normalizeStudentName(name){
+  return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function getRegisteredStudentsForAssignment(assignment){
+  const students = JSON.parse(localStorage.getItem("students") || "[]");
+  if(!assignment) return [];
+  return students.filter(studentItem =>
+    String(studentItem.year || "").trim() === String(assignment.year || "").trim() &&
+    String(studentItem.dept || "").trim() === String(assignment.dept || "").trim()
+  );
+}
+
+function getAdmins(){
+  return JSON.parse(localStorage.getItem("admins") || "[]");
+}
+
+function getSubjectTeachers(){
+  return getAdmins()
+    .filter(a => String(a.role || "").trim().toLowerCase() === "teacher")
+    .sort((a,b) => String(a.name || "").localeCompare(String(b.name || "")));
+}
+
+function populateSubjectTeacherSelect(selectedId = ""){
+  const select = document.getElementById("subjectTeacherSelect");
+  if(!select) return;
+  const teachers = getSubjectTeachers();
+  if(teachers.length === 0){
+    select.innerHTML = "<option value=''>No teachers found</option>";
+    return;
+  }
+  select.innerHTML = "<option value=''>Select Subject Teacher</option>" + teachers.map(a =>
+    "<option value='" + escapeHtml(a.id || "") + "'>" +
+    escapeHtml((a.name || "Teacher") + " (" + (a.id || "-") + ")") +
+    "</option>"
+  ).join("");
+  select.value = String(selectedId || "").trim();
+}
+
+function populateClassTeacherForm(){
+  const select = document.getElementById("classTeacherSelect");
+  if(!select) return;
+  syncClassDeptForCurrentAdmin();
+  const selectedDept = String(document.getElementById("classDept")?.value || "").trim();
+  const admins = getAdmins()
+    .filter(a => String(a.role || "").trim().toLowerCase() === "teacher")
+    .filter(a => !selectedDept || !String(a.dept || "").trim() || String(a.dept || "").trim() === selectedDept);
+  if(admins.length === 0){
+    select.innerHTML = "<option value=''>No teachers found</option>";
+    return;
+  }
+  select.innerHTML = "<option value=''>Select Teacher</option>" + admins.map(a =>
+    "<option value='" + escapeHtml(a.id || "") + "'>" +
+    escapeHtml((a.name || "Admin") + " (" + (a.id || "-") + ")") +
+    "</option>"
+  ).join("");
+}
+
+function assignClassTeacher(){
+  const status = document.getElementById("classStatus");
+  status.textContent = "";
+
+  if(!canAssignClassTeachers){
+    status.style.color = "#b91c1c";
+    status.textContent = "Only principal or HOD can assign class teachers.";
+    return;
+  }
+
+  const year = String(document.getElementById("classYear").value || "").trim();
+  const dept = String(document.getElementById("classDept").value || "").trim();
+  const teacherId = String(document.getElementById("classTeacherSelect").value || "").trim();
+  const admins = getAdmins();
+  const teacher = admins.find(a => String(a.id || "") === teacherId);
+
+  if(!year || !dept || !teacherId || !teacher){
+    status.style.color = "#b91c1c";
+    status.textContent = "Select year, department, and teacher.";
+    return;
+  }
+  if(isHod && adminDept && dept !== adminDept){
+    status.style.color = "#b91c1c";
+    status.textContent = "HOD can assign class teachers only for their department.";
+    return;
+  }
+
+  const list = getClassTeachers();
+  const existingIndex = list.findIndex(ct =>
+    String(ct.year || "").trim() === year &&
+    String(ct.dept || "").trim() === dept
+  );
+  const row = {
+    year,
+    dept,
+    teacherId: teacher.id || "",
+    teacherName: teacher.name || "Teacher",
+    assignedAt: new Date().toISOString(),
+    assignedBy: admin.id || ""
+  };
+
+  if(existingIndex !== -1){
+    list[existingIndex] = row;
+  }else{
+    list.push(row);
+  }
+
+  localStorage.setItem("classTeachers", JSON.stringify(list));
+  status.style.color = "#14532d";
+  status.textContent = "Class teacher assigned.";
+  document.getElementById("classYear").value = "";
+  document.getElementById("classDept").value = "";
+  document.getElementById("classTeacherSelect").value = "";
+  loadClassTeachers();
+}
+
+function loadClassTeachers(){
+  const allClassTeachers = getClassTeachers();
+  const list = allClassTeachers
+    .filter(ct => isPrincipal || String(ct.dept || "").trim() === adminDept);
+  const box = document.getElementById("classTeacherList");
+  if(!box) return;
+  if(list.length === 0){
+    box.innerHTML = "<div class='empty'>No class teachers assigned</div>";
+    return;
+  }
+  box.innerHTML = list.map((ct, i) => {
+    const originalIndex = allClassTeachers.indexOf(ct);
+    const canEdit = isPrincipal || (isHod && String(ct.dept || "").trim() === adminDept);
+    const action = canEdit
+      ? buildDeleteButton("Remove", {
+          onclick: "return window.handlePrincipalDeleteButtonClick(this)",
+          "data-delete-kind": "class-teacher",
+          "data-delete-index": String(originalIndex)
+        })
+      : "";
+    return (
+      "<div class='subject'>" +
+        "<strong>" + escapeHtml(ct.year || "-") + " | " + escapeHtml(ct.dept || "-") + "</strong><br>" +
+        "<small>Class Teacher: " + escapeHtml(ct.teacherName || "-") + "</small><br>" +
+        action +
+      "</div>"
+    );
+  }).join("");
+}
+
+function removeClassTeacher(index){
+  if(!canAssignClassTeachers) return;
+  const list = getClassTeachers();
+  const target = list[index];
+  if(!target) return;
+  if(isHod && String(target.dept || "").trim() !== adminDept) return;
+  list.splice(index, 1);
+  localStorage.setItem("classTeachers", JSON.stringify(list));
+  loadClassTeachers();
+}
+
+function renderTeacherRosterMissingList(missingStudents, emptyMessage = "Everyone in this class list is registered."){
+  const listBox = document.getElementById("teacherRosterMissingList");
+  if(!listBox) return;
+
+  if(missingStudents.length === 0){
+    listBox.innerHTML = "<div class='empty'>" + escapeHtml(emptyMessage) + "</div>";
+    return;
+  }
+
+  listBox.innerHTML = missingStudents.map((name, index) => `
+    <div class="subject">
+      <span class="badge badge-student">NOT REGISTERED</span><br>
+      <strong>${index + 1}. ${escapeHtml(name)}</strong>
+    </div>
+  `).join("");
+}
+
+function loadTeacherRoster(){
+  const assignmentLabel = document.getElementById("teacherRosterAssignment");
+  const input = document.getElementById("teacherRosterInput");
+  const totalCount = document.getElementById("rosterTotalCount");
+  const registeredCount = document.getElementById("rosterRegisteredCount");
+  const missingCount = document.getElementById("rosterMissingCount");
+  const assignment = getMyClassTeacherAssignment();
+
+  if(!assignment){
+    if(assignmentLabel) assignmentLabel.textContent = "No class is assigned to you yet.";
+    if(input) input.value = "";
+    if(totalCount) totalCount.textContent = "0";
+    if(registeredCount) registeredCount.textContent = "0";
+    if(missingCount) missingCount.textContent = "0";
+    renderTeacherRosterMissingList([], "No class is assigned to you yet.");
+    return;
+  }
+
+  if(assignmentLabel){
+    assignmentLabel.textContent = "Assigned class: " + (assignment.year || "-") + " | " + (assignment.dept || "-");
+  }
+
+  const storedRoster = localStorage.getItem(getRosterStorageKey()) || "";
+  if(input) input.value = storedRoster;
+
+  const rosterNames = parseRosterNames(storedRoster);
+  const registeredStudents = getRegisteredStudentsForAssignment(assignment);
+  const registeredSet = new Set(registeredStudents.map(studentItem => normalizeStudentName(studentItem.name)));
+  const uniqueRosterNames = Array.from(new Set(rosterNames.map(name => name.trim()))).filter(Boolean);
+  const missingStudents = uniqueRosterNames.filter(name => !registeredSet.has(normalizeStudentName(name)));
+  const registeredMatches = uniqueRosterNames.length - missingStudents.length;
+
+  if(totalCount) totalCount.textContent = String(uniqueRosterNames.length);
+  if(registeredCount) registeredCount.textContent = String(Math.max(registeredMatches, 0));
+  if(missingCount) missingCount.textContent = String(missingStudents.length);
+  if(uniqueRosterNames.length === 0){
+    renderTeacherRosterMissingList([], "No class list added yet.");
+    return;
+  }
+  renderTeacherRosterMissingList(missingStudents);
+}
+
+function saveTeacherRoster(){
+  const assignment = getMyClassTeacherAssignment();
+  const input = document.getElementById("teacherRosterInput");
+  const status = document.getElementById("teacherRosterStatus");
+
+  if(!assignment){
+    if(status){
+      status.style.color = "#b91c1c";
+      status.textContent = "No class is assigned to you yet.";
+    }
+    return;
+  }
+
+  const rawValue = String(input?.value || "").trim();
+  if(!rawValue){
+    localStorage.removeItem(getRosterStorageKey());
+    if(status){
+      status.style.color = "#14532d";
+      status.textContent = "Class list cleared.";
+    }
+    loadTeacherRoster();
+    return;
+  }
+
+  localStorage.setItem(getRosterStorageKey(), rawValue);
+  if(status){
+    status.style.color = "#14532d";
+    status.textContent = "Class list saved.";
+  }
+  loadTeacherRoster();
+}
+
+function updateUserStudentsSection(){
+  loadStudents();
+  loadHodRoster();
+  loadClassTeacherRoster();
+  updateDisplayedStudentView();
+}
+
+function updateDisplayedStudentView(){
+  const view = String(document.getElementById("usersStudentsView")?.value || "registered").trim();
+  const registeredCard = document.getElementById("registeredStudentsCard");
+  const hodMissingCard = document.getElementById("hodMissingCard");
+  const classTeacherMissingCard = document.getElementById("classTeacherMissingCard");
+
+  if(registeredCard) registeredCard.style.display = view === "registered" ? "" : "none";
+  if(hodMissingCard) hodMissingCard.style.display = view === "non-registered" ? "" : "none";
+  if(classTeacherMissingCard) classTeacherMissingCard.style.display = view === "non-registered" ? "" : "none";
+}
+
+function getHodRosterStorageKey(year, dept){
+  return ["hodStudentRoster", String(year || "").trim(), String(dept || "").trim()].join("__");
+}
+
+function getClassTeacherRosterStorageKey(){
+  const assignment = getMyClassTeacherAssignment();
+  if(!assignment) return "";
+  return [
+    "classTeacherRoster",
+    String(assignment.teacherId || admin?.id || "").trim(),
+    String(assignment.year || "").trim(),
+    String(assignment.dept || "").trim()
+  ].join("__");
+}
+
+function loadClassTeacherRoster(){
+  const card = document.getElementById("classTeacherRosterCard");
+  const missingCard = document.getElementById("classTeacherMissingCard");
+  const info = document.getElementById("classTeacherRosterInfo");
+  const rosterInput = document.getElementById("classTeacherRosterInput");
+  const totalCount = document.getElementById("classTeacherRosterTotalCount");
+  const registeredCount = document.getElementById("classTeacherRosterRegisteredCount");
+  const missingCount = document.getElementById("classTeacherRosterMissingCount");
+  const missingList = document.getElementById("classTeacherMissingList");
+
+  const assignment = getMyClassTeacherAssignment();
+  if(!assignment || !isTeacher){
+    if(card) card.style.display = "none";
+    if(missingCard) missingCard.style.display = "none";
+    return;
+  }
+
+  if(card) card.style.display = "";
+  if(missingCard) missingCard.style.display = "";
+  if(info) info.textContent = "Assigned class: " + (assignment.year || "-") + " | " + (assignment.dept || "-");
+
+  const storageKey = getClassTeacherRosterStorageKey();
+  const storedValue = storageKey ? localStorage.getItem(storageKey) || "" : "";
+  if(rosterInput) rosterInput.value = storedValue;
+
+  const rolls = parseRosterRollNumbers(storedValue);
+  const uniqueRolls = Array.from(new Set(rolls.map(normalizeStudentRoll))).filter(Boolean);
+  const students = JSON.parse(localStorage.getItem("students") || "[]")
+    .filter(student => String(student.year || "").trim() === String(assignment.year || "").trim() && String(student.dept || "").trim() === String(assignment.dept || "").trim());
+  const registeredSet = new Set(students.map(student => normalizeStudentRoll(student.id)));
+  const missingRolls = uniqueRolls.filter(roll => !registeredSet.has(normalizeStudentRoll(roll)));
+
+  if(totalCount) totalCount.textContent = String(uniqueRolls.length);
+  if(registeredCount) registeredCount.textContent = String(Math.max(uniqueRolls.length - missingRolls.length, 0));
+  if(missingCount) missingCount.textContent = String(missingRolls.length);
+
+  const emptyMessage = uniqueRolls.length === 0
+    ? "No roll numbers added yet."
+    : "All roll numbers are registered.";
+
+  if(!missingList) return;
+  if(uniqueRolls.length === 0){
+    missingList.innerHTML = "<div class='empty'>" + escapeHtml(emptyMessage) + "</div>";
+    return;
+  }
+  if(missingRolls.length === 0){
+    missingList.innerHTML = "<div class='empty'>" + escapeHtml(emptyMessage) + "</div>";
+    return;
+  }
+
+  missingList.innerHTML = missingRolls.map((roll, index) => `
+      <div class="subject">
+        <span class="badge badge-student">NOT REGISTERED</span><br>
+        <strong>${index + 1}. ${escapeHtml(roll)}</strong>
+      </div>
+    `).join("");
+}
+
+function saveClassTeacherRoster(){
+  const assignment = getMyClassTeacherAssignment();
+  const input = document.getElementById("classTeacherRosterInput");
+  const status = document.getElementById("classTeacherRosterStatus");
+
+  if(!assignment){
+    if(status){
+      status.style.color = "#b91c1c";
+      status.textContent = "No class is assigned to you yet.";
+    }
+    return;
+  }
+
+  const rawValue = String(input?.value || "").trim();
+  const storageKey = getClassTeacherRosterStorageKey();
+  if(!rawValue){
+    localStorage.removeItem(storageKey);
+    if(status){
+      status.style.color = "#14532d";
+      status.textContent = "Roll list cleared.";
+    }
+    loadClassTeacherRoster();
+    return;
+  }
+
+  localStorage.setItem(storageKey, rawValue);
+  if(status){
+    status.style.color = "#14532d";
+    status.textContent = "Roll list saved.";
+  }
+  loadClassTeacherRoster();
+}
+
+function parseRosterRollNumbers(rawValue){
+  return String(rawValue || "")
+    .split(/\r?\n/)
+    .map(line => line.replace(/^\s*\d+[\).\-\s]+/, "").trim())
+    .filter(Boolean);
+}
+
+function normalizeStudentRoll(roll){
+  return String(roll || "").trim().toLowerCase();
+}
+
+function loadHodRoster(){
+  const year = String(document.getElementById("usersYearFilter")?.value || "").trim();
+  const dept = String(document.getElementById("usersDeptFilter")?.value || "").trim();
+  const totalCount = document.getElementById("hodRosterTotalCount");
+  const registeredCount = document.getElementById("hodRosterRegisteredCount");
+  const missingCount = document.getElementById("hodRosterMissingCount");
+  const missingList = document.getElementById("hodRosterMissingList");
+  const rosterInput = document.getElementById("hodRosterInput");
+
+  const storedValue = year && dept ? localStorage.getItem(getHodRosterStorageKey(year, dept)) || "" : "";
+  if(rosterInput) rosterInput.value = storedValue;
+
+  const rolls = parseRosterRollNumbers(storedValue);
+  const uniqueRolls = Array.from(new Set(rolls.map(normalizeStudentRoll))).filter(Boolean);
+  const students = JSON.parse(localStorage.getItem("students") || "[]")
+    .filter(student => String(student.year || "").trim() === year && String(student.dept || "").trim() === dept);
+  const registeredSet = new Set(students.map(student => normalizeStudentRoll(student.id)));
+  const missingRolls = uniqueRolls.filter(roll => !registeredSet.has(normalizeStudentRoll(roll)));
+
+  if(totalCount) totalCount.textContent = String(uniqueRolls.length);
+  if(registeredCount) registeredCount.textContent = String(Math.max(uniqueRolls.length - missingRolls.length, 0));
+  if(missingCount) missingCount.textContent = String(missingRolls.length);
+
+  const emptyMessage = !year || !dept
+    ? "Select year and department to load a roll list."
+    : uniqueRolls.length === 0
+      ? "No roll numbers added yet."
+      : "All roll numbers are registered.";
+
+  if(!missingList) return;
+  if(!year || !dept){
+    missingList.innerHTML = "<div class='empty'>" + escapeHtml(emptyMessage) + "</div>";
+    return;
+  }
+  if(uniqueRolls.length === 0){
+    missingList.innerHTML = "<div class='empty'>" + escapeHtml(emptyMessage) + "</div>";
+    return;
+  }
+  if(missingRolls.length === 0){
+    missingList.innerHTML = "<div class='empty'>" + escapeHtml(emptyMessage) + "</div>";
+    return;
+  }
+
+  missingList.innerHTML = missingRolls.map((roll, index) => `
+      <div class="subject">
+        <span class="badge badge-student">NOT REGISTERED</span><br>
+        <strong>${index + 1}. ${escapeHtml(roll)}</strong>
+      </div>
+    `).join("");
+}
+
+function saveHodRoster(){
+  const year = String(document.getElementById("usersYearFilter")?.value || "").trim();
+  const dept = String(document.getElementById("usersDeptFilter")?.value || "").trim();
+  const input = document.getElementById("hodRosterInput");
+  const status = document.getElementById("hodRosterStatus");
+
+  if(!year || !dept){
+    if(status){
+      status.style.color = "#b91c1c";
+      status.textContent = "Select year and department before saving.";
+    }
+    return;
+  }
+
+  const rawValue = String(input?.value || "").trim();
+  const storageKey = getHodRosterStorageKey(year, dept);
+  if(!rawValue){
+    localStorage.removeItem(storageKey);
+    if(status){
+      status.style.color = "#14532d";
+      status.textContent = "Roll list cleared.";
+    }
+    loadHodRoster();
+    return;
+  }
+
+  localStorage.setItem(storageKey, rawValue);
+  if(status){
+    status.style.color = "#14532d";
+    status.textContent = "Roll list saved.";
+  }
+  loadHodRoster();
+}
+
+let editingCourseRef = "";
+
+function resetSubjectEditor(){
+  editingCourseRef = "";
+  const submitBtn = document.getElementById("subjectSubmitBtn");
+  if(submitBtn){
+    submitBtn.textContent = "Add Subject";
+  }
+  populateSubjectTeacherSelect();
+  syncSubjectDeptForCurrentAdmin();
+}
+
+// add subject
+async function addSubject(){
+  if(!canManageSubjects){
+    showSitePopup("Only HOD can add, edit, or delete subjects.", "error");
+    return;
+  }
+
+  const yearInput = document.getElementById("year");
+  const deptInput = document.getElementById("dept");
+  const codeInput = document.getElementById("code");
+  const nameInput = document.getElementById("name");
+  const teacherInput = document.getElementById("subjectTeacherSelect");
+
+  const yearVal = yearInput.value;
+  const deptVal = deptInput.value;
+  const codeVal = codeInput.value.trim();
+  const nameVal = nameInput.value.trim();
+  const teacherIdVal = String(teacherInput?.value || "").trim();
+  const teacher = getSubjectTeachers().find(a => String(a.id || "").trim() === teacherIdVal);
+
+  if(!yearVal || !deptVal || !codeVal || !nameVal || !teacherIdVal || !teacher){
+    showSitePopup("Fill all fields.", "error");
+    return;
+  }
+  if(isHod && adminDept && deptVal !== adminDept){
+    showSitePopup("HOD can manage subjects only for their department.", "error");
+    return;
+  }
+
+  let courses = getSharedCourses();
+  const existingCreatedAt = editingCourseRef
+    ? courses[resolveCourseIndex(editingCourseRef, courses)]?.createdAt
+    : "";
+  const subjectRow = {
+    year:yearVal,
+    dept:deptVal,
+    code:codeVal,
+    name:nameVal,
+    teacher:teacher.name || "Teacher",
+    teacherId:teacher.id || "",
+    ownerId:admin.id,
+    ownerRole:"hod",
+    visibility:"restricted",
+    createdAt: existingCreatedAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+
+  if(editingCourseRef){
+    const existingIndex = resolveCourseIndex(editingCourseRef, courses);
+    if(existingIndex === -1){
+      showSitePopup("Subject being edited was not found.", "error");
+      resetSubjectEditor();
+      return;
+    }
+    courses[existingIndex] = {
+      ...courses[existingIndex],
+      ...subjectRow
+    };
+  } else {
+    courses.push(subjectRow);
+  }
+
+  sharedCourses = courses;
+  localStorage.setItem("courses", JSON.stringify(sharedCourses));
+
+  let syncMessage = "";
+  try {
+    const { upsertCourse } = await import("./cloud-data.js");
+    const result = await upsertCourse(subjectRow);
+    sharedCourses = result.courses;
+    syncMessage = result.synced ? " It is now shared across devices." : " It is still local until Supabase is configured.";
+  } catch (error) {
+    console.error("Subject sync failed:", error);
+    syncMessage = " Saved on this device, but cloud sync failed: " + (error?.message || "unknown error") + ".";
+  }
+
+  yearInput.value = "";
+  deptInput.value = "";
+  codeInput.value="";
+  nameInput.value="";
+  if(teacherInput) teacherInput.value = "";
+  syncSubjectDeptForCurrentAdmin();
+  const successMessage = editingCourseRef ? "Subject updated." : "Subject added.";
+  resetSubjectEditor();
+  loadSubjects();
+  renderAdminSummary();
+  showSitePopup(successMessage + syncMessage);
+}
+
+// load subjects
+async function loadSubjects(){
+  if(!canManageSubjects){
+    subjectList.innerHTML = "<div class='empty'>Only HOD can manage subjects.</div>";
+    return;
+  }
+  syncSubjectDeptForCurrentAdmin();
+  const courses = await refreshSharedCourses();
+  const selectedYear = document.getElementById("manageYearFilter")?.value || "";
+  const selectedDept = document.getElementById("manageDeptFilter")?.value || "";
+  subjectList.innerHTML="";
+
+  const myCourses = courses
+    .map((sub, index) => ({ sub, index }))
+    .filter(item => isCourseForCurrentAdmin(item.sub))
+    .filter(item => !selectedYear || String(item.sub.year || "") === selectedYear)
+    .filter(item => !selectedDept || String(item.sub.dept || "") === selectedDept);
+
+  if(myCourses.length===0){
+    subjectList.innerHTML="<div class='empty'>No subjects found for your department</div>";
+    return;
+  }
+
+  myCourses.forEach(({sub, index})=>{
+    const subjectKey = escapeHtml(getCourseActionKey(sub));
+    const div=document.createElement("div");
+    div.className="subject";
+    div.innerHTML=`
+      <div class="subject-head">
+        <div class="subject-copy">
+          <strong>${sub.code}</strong> - ${sub.name}<br>
+          <small>${sub.year} | ${sub.dept}</small><br>
+          <small>Faculty: ${sub.teacher}</small>
+        </div>
+        <div class="subject-menu">
+          <button class="subject-menu-trigger" type="button" aria-label="Subject actions" onclick="return window.toggleSubjectMenu(this)">&#8942;</button>
+          <div class="subject-menu-dropdown">
+            <button class="action edit-btn js-subject-action" data-subject-action="edit" data-subject-index="${index}" data-subject-key="${subjectKey}" type="button" onclick="return window.handleSubjectActionClick(this)">Edit</button>
+            <button class="action delete-btn" data-subject-index="${index}" data-subject-key="${subjectKey}" type="button" onclick="return window.showSubjectDeleteConfirm(this)">Delete</button>
+          </div>
+        </div>
+      </div>
+    `;
+    subjectList.appendChild(div);
+  });
+}
+
+function getCourseActionKey(sub){
+  return JSON.stringify({
+    year: String(sub?.year || "").trim(),
+    dept: String(sub?.dept || "").trim(),
+    code: String(sub?.code || "").trim(),
+    name: String(sub?.name || "").trim(),
+    teacher: String(sub?.teacher || "").trim(),
+    teacherId: String(sub?.teacherId || sub?.teacher_id || "").trim(),
+    ownerId: String(sub?.ownerId || "").trim()
+  });
+}
+
+function courseMatchesSubject(target, candidate){
+  const targetCode = String(target?.code || "").trim();
+  const candidateCode = String(candidate?.code || "").trim();
+  const targetYear = String(target?.year || "").trim();
+  const candidateYear = String(candidate?.year || "").trim();
+  const targetDept = String(target?.dept || "").trim();
+  const candidateDept = String(candidate?.dept || "").trim();
+  const targetOwnerId = String(target?.ownerId || "").trim();
+  const candidateOwnerId = String(candidate?.ownerId || "").trim();
+  const targetTeacherId = String(target?.teacherId || target?.teacher_id || "").trim();
+  const candidateTeacherId = String(candidate?.teacherId || candidate?.teacher_id || "").trim();
+  const targetTeacher = String(target?.teacher || "").trim().toLowerCase();
+  const candidateTeacher = String(candidate?.teacher || "").trim().toLowerCase();
+
+  if(!targetCode || !candidateCode || targetCode !== candidateCode){
+    return false;
+  }
+
+  return (!targetYear || !candidateYear || targetYear === candidateYear) &&
+    (!targetDept || !candidateDept || targetDept === candidateDept) &&
+    (!targetOwnerId || !candidateOwnerId || targetOwnerId === candidateOwnerId) &&
+    (!targetTeacherId || !candidateTeacherId || targetTeacherId === candidateTeacherId) &&
+    (!targetTeacher || !candidateTeacher || targetTeacher === candidateTeacher);
+}
+
+function resolveCourseIndex(courseRef, courses){
+  if(typeof courseRef === "number" && Number.isInteger(courseRef) && courseRef >= 0 && courseRef < courses.length){
+    return courseRef;
+  }
+
+  if(typeof courseRef !== "string" || !courseRef.trim()){
+    return -1;
+  }
+
+  return courses.findIndex(sub => getCourseActionKey(sub) === courseRef);
+}
+
+function runSubjectAction(actionBtn){
+  if(!actionBtn){
+    return false;
+  }
+  const index = Number(actionBtn.getAttribute("data-subject-index"));
+  const subjectKey = String(actionBtn.getAttribute("data-subject-key") || "").trim();
+  const action = String(actionBtn.getAttribute("data-subject-action") || "").trim().toLowerCase();
+
+  if(action === "edit"){
+    editSubject(subjectKey || index);
+    return true;
+  }
+
+  if(action === "delete"){
+    deleteSubject(subjectKey || index);
+    return true;
+  }
+
+  return false;
+}
+
+async function performSubjectDelete(courseRef){
+  if(!canManageSubjects){
+    alert("Only HOD can delete subjects.");
+    return false;
+  }
+  let courses = getSharedCourses();
+  const courseIndex = resolveCourseIndex(courseRef, courses);
+  const sub=courses[courseIndex];
+  if(!sub){
+    alert("Subject not found.");
+    return;
+  }
+  if(!isCourseForCurrentAdmin(sub)){
+    alert("HOD can delete subjects only for their department.");
+    return false;
+  }
+  const courseCode = String(sub.code || "").trim();
+  const deletedCourseRef = getCourseActionKey(sub);
+  sharedCourses = courses.filter((item, index) => index !== courseIndex && !courseMatchesSubject(sub, item));
+  localStorage.setItem("courses",JSON.stringify(sharedCourses));
+  if(editingCourseRef && editingCourseRef === deletedCourseRef){
+    resetSubjectEditor();
+  }
+
+  try {
+    const { deleteCourse } = await import("./cloud-data.js");
+    const result = await deleteCourse(sub);
+    sharedCourses = result.courses;
+  } catch (error) {
+    console.error("Subject delete sync failed:", error);
+    alert("Subject removed on this device, but cloud delete failed.");
+  }
+
+  const ownerId = String(sub.ownerId || "").trim();
+  const teacherName = String(sub.teacher || "").trim().toLowerCase();
+
+  const marksData = JSON.parse(localStorage.getItem("marksData") || "[]").filter(m =>
+    String(m.courseCode || "").trim() !== courseCode ||
+    (ownerId && String(m.ownerId || "").trim() !== ownerId) ||
+    (!ownerId && String(m.teacher || "").trim().toLowerCase() !== teacherName)
+  );
+  localStorage.setItem("marksData", JSON.stringify(marksData));
+
+  const feedbackData = JSON.parse(localStorage.getItem("feedbackData") || "[]").filter(f => {
+    const feedbackCode = String(f.courseCode || "").trim();
+    return feedbackCode !== courseCode;
+  });
+  localStorage.setItem("feedbackData", JSON.stringify(feedbackData));
+
+  const feedbacks = JSON.parse(localStorage.getItem("feedbacks") || "[]").filter(f => {
+    const feedbackCode = String(f.courseCode || "").trim();
+    return feedbackCode !== courseCode;
+  });
+  localStorage.setItem("feedbacks", JSON.stringify(feedbacks));
+  localStorage.setItem("feedbackSubmitted", String(feedbackData.length));
+
+  loadSubjects();
+  renderAdminSummary();
+  alert("Subject deleted.");
+  return true;
+}
+
+// delete
+async function deleteSubject(courseRef){
+  let courses = getSharedCourses();
+  const courseIndex = resolveCourseIndex(courseRef, courses);
+  const sub=courses[courseIndex];
+  if(!sub){
+    alert("Subject not found.");
+    return false;
+  }
+  const courseCode = String(sub.code || "").trim();
+  const courseName = String(sub.name || "").trim();
+  const courseLabel = [courseCode, courseName].filter(Boolean).join(" - ") || "this subject";
+  const confirmMessage = "Are you sure you want to delete " + courseLabel + "?\n\nThis action cannot be undone.";
+  if(!confirm(confirmMessage)) return false;
+  return await performSubjectDelete(courseRef);
+}
+
+// edit
+function editSubject(courseRef){
+  if(!canManageSubjects){
+    alert("Only HOD can edit subjects.");
+    return;
+  }
+  let courses = getSharedCourses();
+  const courseIndex = resolveCourseIndex(courseRef, courses);
+  const sub=courses[courseIndex];
+  if(!sub){
+    alert("Subject not found.");
+    return;
+  }
+  if(!isCourseForCurrentAdmin(sub)){
+    alert("HOD can edit subjects only for their department.");
+    return;
+  }
+
+  document.getElementById("year").value = sub.year;
+  document.getElementById("dept").value = sub.dept;
+  document.getElementById("code").value = sub.code;
+  document.getElementById("name").value = sub.name;
+  const teacherId = String(sub.teacherId || sub.teacher_id || "").trim();
+  const teacherByName = getSubjectTeachers().find(a =>
+    String(a.name || "").trim().toLowerCase() === String(sub.teacher || "").trim().toLowerCase()
+  );
+  populateSubjectTeacherSelect(teacherId || teacherByName?.id || "");
+  syncSubjectDeptForCurrentAdmin();
+  editingCourseRef = getCourseActionKey(sub);
+  const submitBtn = document.getElementById("subjectSubmitBtn");
+  if(submitBtn){
+    submitBtn.textContent = "Update Subject";
+  }
+
+  showSection("add");
+}
+
+function renderPendingFeedback(courses, detailedFeedbackSource){
+  const pendingFeedbackList = document.getElementById("pendingFeedbackList");
+  if(!pendingFeedbackList) return;
+
+  const selectedYear = document.getElementById("pendingFeedbackYearFilter")?.value || "";
+  const selectedDept = document.getElementById("pendingFeedbackDeptFilter")?.value || "";
+  const students = JSON.parse(localStorage.getItem("students") || "[]");
+  const visibleCourses = courses
+    .filter(isCourseForCurrentAdmin)
+    .filter(sub => !selectedYear || String(sub.year || "").trim() === selectedYear)
+    .filter(sub => !selectedDept || String(sub.dept || "").trim() === selectedDept);
+
+  pendingFeedbackList.innerHTML = "";
+
+  if(visibleCourses.length === 0){
+    pendingFeedbackList.innerHTML = "<div class='empty'>No subjects found for the selected filters</div>";
+    return;
+  }
+
+  const blocks = visibleCourses.map(course => {
+    const targetStudents = students
+      .filter(studentItem => studentCanAccessCourse(studentItem, course))
+      .filter(studentItem => !selectedYear || String(studentItem.year || "").trim() === selectedYear)
+      .filter(studentItem => !selectedDept || String(studentItem.dept || "").trim() === selectedDept)
+      .sort((a,b) => String(a.name || "").localeCompare(String(b.name || "")));
+
+    const pendingStudents = targetStudents.filter(studentItem =>
+      !detailedFeedbackSource.some(feedback => feedbackMatchesCourseAndStudent(feedback, course, studentItem))
+    );
+
+    if(pendingStudents.length === 0){
+      return "";
+    }
+
+    const submittedCount = targetStudents.length - pendingStudents.length;
+    const studentRows = pendingStudents.map(studentItem => `
+      <div style="border-top:1px solid #e5e7eb;margin-top:10px;padding-top:10px;">
+        <span class="badge badge-student">PENDING</span><br>
+        <strong>${escapeHtml(studentItem.name || "-")}</strong><br>
+        ID: ${escapeHtml(studentItem.id || "-")}<br>
+        Phone: ${escapeHtml(studentItem.phone || "-")}<br>
+        Year: ${escapeHtml(studentItem.year || "-")} | Dept: ${escapeHtml(studentItem.dept || "-")}
+      </div>
+    `).join("");
+
+    return `
+      <div class="subject">
+        <strong>${escapeHtml(course.code || "Course")} - ${escapeHtml(course.name || "Untitled Subject")}</strong><br>
+        <small>Teacher: ${escapeHtml(course.teacher || "-")}</small><br>
+        <small>Submitted: ${submittedCount}/${targetStudents.length} | Pending: ${pendingStudents.length}</small>
+        ${studentRows}
+      </div>
+    `;
+  }).join("");
+
+  pendingFeedbackList.innerHTML = blocks || "<div class='empty'>All students have submitted feedback for your subjects</div>";
+}
+
+async function loadPendingFeedback(){
+  const courses = JSON.parse(localStorage.getItem("courses") || "[]");
+  let detailedSource = JSON.parse(localStorage.getItem("feedbackData") || "[]");
+
+  try {
+    const { fetchFeedbackEntries } = await import("./cloud-data.js");
+    const remoteFeedback = await fetchFeedbackEntries();
+    detailedSource = remoteFeedback.detailed || detailedSource;
+  } catch (error) {
+    console.error("Pending feedback sync failed:", error);
+  }
+
+  renderPendingFeedback(courses, detailedSource);
+}
+
+// feedback list
+async function loadFeedback(){
+  const courses = JSON.parse(localStorage.getItem("courses") || "[]");
+  const selectedYear = document.getElementById("feedbackYearFilter")?.value || "";
+  const selectedDept = document.getElementById("feedbackDeptFilter")?.value || "";
+  const visibleCourses = courses.filter(isCourseForCurrentAdmin);
+  const findRelatedCourse = (f) => {
+    const code = String(f.courseCode || "").trim();
+    const teacher = String(f.teacher || "").trim().toLowerCase();
+    return visibleCourses.find(sub =>
+      String(sub.code || "").trim() === code &&
+      (!teacher || String(sub.teacher || "").trim().toLowerCase() === teacher)
+    );
+  };
+  const matchesYearDept = (f) => {
+    const relatedCourse = findRelatedCourse(f);
+    if(!relatedCourse) return false;
+    const yearOk = !selectedYear || String(relatedCourse.year || "") === selectedYear;
+    const deptOk = !selectedDept || String(relatedCourse.dept || "") === selectedDept;
+    return yearOk && deptOk;
+  };
+
+  let detailedSource = JSON.parse(localStorage.getItem("feedbackData") || "[]");
+  let summarySource = JSON.parse(localStorage.getItem("feedbacks") || "[]");
+
+  try {
+    const { fetchFeedbackEntries } = await import("./cloud-data.js");
+    const remoteFeedback = await fetchFeedbackEntries();
+    detailedSource = remoteFeedback.detailed || detailedSource;
+    summarySource = remoteFeedback.summary || summarySource;
+  } catch (error) {
+    console.error("Feedback sync failed:", error);
+  }
+
+  const detailedFeedback = detailedSource
+    .filter(findRelatedCourse)
+    .filter(matchesYearDept);
+
+  const summaryFeedback = summarySource
+    .filter(findRelatedCourse)
+    .filter(matchesYearDept);
+
+  feedbackList.innerHTML="";
+  updateFeedbackPrintMeta();
+
+  if(detailedFeedback.length===0 && summaryFeedback.length===0){
+    feedbackList.innerHTML="<div class='empty'>No feedback yet for your subjects or teacher profile</div>";
+    return;
+  }
+
+  if(detailedFeedback.length){
+    detailedFeedback.forEach(f=>{
+      const div=document.createElement("div");
+      div.className="subject";
+      div.innerHTML=`
+        <strong>${f.courseCode || "Course"}</strong> - ${f.courseName || "Untitled Subject"}<br>
+        <small>Teacher: ${f.teacher || "-"}</small><br>
+        Content: ${f.content || "-"} ⭐<br>
+        Teaching: ${f.teaching || "-"} ⭐<br>
+        Materials: ${f.materials || "-"} ⭐<br>
+        Overall: ${f.overall || "-"} ⭐<br>
+        <strong>Feedback:</strong> ${f.comments || "No comment"}
+      `;
+      feedbackList.appendChild(div);
+    });
+    return;
+  }
+
+  summaryFeedback.forEach(f=>{
+    const div=document.createElement("div");
+    div.className="subject";
+    div.innerHTML=`
+      <strong>${f.courseCode || "Course"}</strong><br>
+      <small>Teacher: ${f.teacher || "-"}</small><br>
+      <strong>Feedback:</strong> ${f.comment || "No comment"}
+    `;
+    feedbackList.appendChild(div);
+  });
+}
+
+// users/logins
+async function deleteStudent(studentId){
+  if(!isPrincipal){
+    alert("Only principal can delete students.");
+    return;
+  }
+  const id = String(studentId || "").trim();
+  if(!id) return;
+
+  const students = JSON.parse(localStorage.getItem("students") || "[]");
+  const target = students.find(s => String(s.id || "").trim() === id);
+  if(!target){
+    alert("Student not found.");
+    return;
+  }
+
+  const ok = confirm("Delete student " + (target.name || "Student") + " (" + id + ")?");
+  if(!ok) return;
+
+  const remainingStudents = students.filter(s => String(s.id || "").trim() !== id);
+  localStorage.setItem("students", JSON.stringify(remainingStudents));
+
+  const marksData = JSON.parse(localStorage.getItem("marksData") || "[]")
+    .filter(m => String(m.studentId || "").trim() !== id);
+  localStorage.setItem("marksData", JSON.stringify(marksData));
+
+  try {
+    const { deleteFeedbackEntriesForStudent } = await import("./cloud-data.js");
+    await deleteFeedbackEntriesForStudent(id);
+  } catch (error) {
+    console.error("Student feedback delete sync failed:", error);
+    const feedbackData = JSON.parse(localStorage.getItem("feedbackData") || "[]")
+      .filter(f => String(f.authorId || f.studentId || "").trim() !== id);
+    localStorage.setItem("feedbackData", JSON.stringify(feedbackData));
+
+    const feedbacks = JSON.parse(localStorage.getItem("feedbacks") || "[]")
+      .filter(f => String(f.authorId || f.studentId || "").trim() !== id);
+    localStorage.setItem("feedbacks", JSON.stringify(feedbacks));
+    localStorage.setItem("feedbackSubmitted", String(feedbackData.length));
+  }
+
+  const labFeedback = JSON.parse(localStorage.getItem("labFeedback") || "[]")
+    .filter(f => String(f.studentId || "").trim() !== id);
+  localStorage.setItem("labFeedback", JSON.stringify(labFeedback));
+
+  const anonymousMessages = JSON.parse(localStorage.getItem("anonymousMessages") || "[]")
+    .filter(m => String(m.senderId || "").trim() !== id);
+  localStorage.setItem("anonymousMessages", JSON.stringify(anonymousMessages));
+
+  const loggedInStudent = JSON.parse(localStorage.getItem("loggedInStudent") || "null");
+  if(String(loggedInStudent?.id || "").trim() === id){
+    localStorage.removeItem("loggedInStudent");
+  }
+
+  loadStudents();
+  loadFeedback();
+  loadPendingFeedback();
+  loadLabFeedback();
+  renderAdminSummary();
+  alert("Student deleted.");
+}
+
+function deleteAdmin(adminId){
+  if(!isPrincipal){
+    alert("Only principal can delete admins.");
+    return;
+  }
+  const id = String(adminId || "").trim();
+  if(!id) return;
+
+  if(id === "1311"){
+    alert("Principal admin cannot be deleted.");
+    return;
+  }
+
+  const admins = JSON.parse(localStorage.getItem("admins") || "[]");
+  const target = admins.find(a => String(a.id || "").trim() === id);
+  if(!target){
+    alert("Admin not found.");
+    return;
+  }
+
+  const ok = confirm("Delete admin " + (target.name || "Admin") + " (" + id + ")?");
+  if(!ok) return;
+
+  const remainingAdmins = admins.filter(a => String(a.id || "").trim() !== id);
+  localStorage.setItem("admins", JSON.stringify(remainingAdmins));
+
+  const courses = JSON.parse(localStorage.getItem("courses") || "[]")
+    .filter(c => String(c.ownerId || "").trim() !== id);
+  localStorage.setItem("courses", JSON.stringify(courses));
+
+  const classTeachers = JSON.parse(localStorage.getItem("classTeachers") || "[]")
+    .filter(ct => String(ct.teacherId || "").trim() !== id);
+  localStorage.setItem("classTeachers", JSON.stringify(classTeachers));
+
+  const labFeedback = JSON.parse(localStorage.getItem("labFeedback") || "[]")
+    .filter(f => String(f.teacherId || "").trim() !== id);
+  localStorage.setItem("labFeedback", JSON.stringify(labFeedback));
+
+  const anonymousMessages = JSON.parse(localStorage.getItem("anonymousMessages") || "[]")
+    .filter(m => String(m.targetAdminId || "").trim() !== id);
+  localStorage.setItem("anonymousMessages", JSON.stringify(anonymousMessages));
+
+  if(String(admin.id || "").trim() === id){
+    localStorage.removeItem("loggedInAdmin");
+    window.location.href = "admin-login.html";
+    return;
+  }
+
+  loadStudents();
+  loadAdmins();
+  populateClassTeacherForm();
+  loadClassTeachers();
+  loadSubjects();
+  loadFeedback();
+  loadLabFeedback();
+  loadAnonymousMessages();
+  alert("Admin deleted.");
+}
+
+window.handleSubjectActionClick = function(button){
+  const menu = button?.closest(".subject-menu");
+  if(menu){
+    menu.classList.remove("open");
+  }
+  runSubjectAction(button);
+  return false;
+};
+
+window.showSubjectDeleteConfirm = function(button){
+  const subjectKey = String(button?.getAttribute("data-subject-key") || "").trim();
+  const subjectIndex = Number(button?.getAttribute("data-subject-index"));
+  const courseRef = subjectKey || subjectIndex;
+  const didDelete = deleteSubject(courseRef);
+  const menu = button?.closest(".subject-menu");
+  if(menu){
+    menu.classList.remove("open");
+  }
+  return didDelete ? false : false;
+};
+
+window.toggleSubjectMenu = function(button){
+  const menu = button?.closest(".subject-menu");
+  if(!menu){
+    return false;
+  }
+  document.querySelectorAll(".subject-menu.open").forEach(item => {
+    if(item !== menu){
+      item.classList.remove("open");
+    }
+  });
+  menu.classList.toggle("open");
+  return false;
+};
+
+document.addEventListener("click", function(event){
+  if(event.target.closest(".subject-menu")){
+    return;
+  }
+  document.querySelectorAll(".subject-menu.open").forEach(menu => {
+    menu.classList.remove("open");
+  });
+});
+
+window.handlePrincipalDeleteButtonClick = function(button){
+  if(!button){
+    return false;
+  }
+
+  const deleteKind = String(button.getAttribute("data-delete-kind") || "").trim().toLowerCase();
+  if(deleteKind === "class-teacher"){
+    const index = Number(button.getAttribute("data-delete-index"));
+    if(Number.isInteger(index) && index >= 0){
+      removeClassTeacher(index);
+    }
+    return false;
+  }
+
+  const id = String(button.getAttribute("data-delete-id") || "").trim();
+  const userType = String(button.getAttribute("data-delete-type") || "").trim().toLowerCase();
+  if(userType === "student"){
+    deleteStudent(id);
+  } else if(userType === "admin"){
+    deleteAdmin(id);
+  }
+  return false;
+};
+
+function loadStudents(){
+  const students = JSON.parse(localStorage.getItem("students") || "[]");
+  const selectedYear = document.getElementById("usersYearFilter")?.value || "";
+  const selectedDept = document.getElementById("usersDeptFilter")?.value || "";
+  const filteredStudents = students
+    .filter(s => !selectedYear || String(s.year || "") === selectedYear)
+    .filter(s => !selectedDept || String(s.dept || "") === selectedDept);
+  const usersStudentsList = document.getElementById("usersStudentsList");
+  if(!usersStudentsList) return;
+
+  usersStudentsList.innerHTML="";
+
+  const studentRows = filteredStudents.length ? filteredStudents.map(s => {
+    const id = String(s.id || "").trim();
+    const removeBtn = isPrincipal
+      ? buildDeleteButton("Delete Student", {
+          class: "js-principal-delete",
+          onclick: "return window.handlePrincipalDeleteButtonClick(this)",
+          "data-delete-type": "student",
+          "data-delete-id": id
+        })
+      : "";
+    return `
+      <div class="subject">
+        <span class="badge badge-student">STUDENT</span><br>
+        <strong>${escapeHtml(s.name || "-")}</strong><br>
+        ID: ${escapeHtml(s.id || "-")}<br>
+        Phone: ${escapeHtml(s.phone || "-")}<br>
+        Year: ${escapeHtml(s.year || "-")} | Dept: ${escapeHtml(s.dept || "-")}<br>
+        <small style="color:#666;">Status: Registered</small>
+        ${removeBtn}
+      </div>
+    `;
+  }).join("") : "<div class='empty'>No students found for selected year/department</div>";
+
+  usersStudentsList.innerHTML = studentRows;
+}
+
+function loadAdmins(){
+  const usersAdminsList = document.getElementById("usersAdminsList");
+  if(!usersAdminsList) return;
+
+  const admins = JSON.parse(localStorage.getItem("admins") || "[]");
+  const filteredAdmins = admins
+    .filter(a => String(a.id || "").trim() !== "1311");
+
+  const adminRows = filteredAdmins.length ? filteredAdmins.map(a => {
+    const id = String(a.id || "").trim();
+    const role = String(a.role || "").trim() || "Admin";
+    const removeBtn = isPrincipal
+      ? buildDeleteButton("Delete Admin", {
+          class: "js-principal-delete",
+          onclick: "return window.handlePrincipalDeleteButtonClick(this)",
+          "data-delete-type": "admin",
+          "data-delete-id": id
+        })
+      : "";
+    return `
+      <div class="subject">
+        <span class="badge badge-admin">ADMIN</span><br>
+        <strong>${escapeHtml(a.name || "-")}</strong><br>
+        ID: ${escapeHtml(a.id || "-")}<br>
+        Phone: ${escapeHtml(a.phone || "-")}<br>
+        Role: ${escapeHtml(role)}<br>
+        ${a.dept ? `Department: ${escapeHtml(a.dept)}<br>` : ""}
+        <small style="color:#666;">Status: Registered</small>
+        ${removeBtn}
+      </div>
+    `;
+  }).join("") : "<div class='empty'>No admins found</div>";
+
+  usersAdminsList.innerHTML = adminRows;
+}
+
+function loadAnonymousMessages(){
+  const all = JSON.parse(localStorage.getItem("anonymousMessages") || "[]");
+  const students = JSON.parse(localStorage.getItem("students") || "[]");
+  const admins = JSON.parse(localStorage.getItem("admins") || "[]");
+  const myId = String(admin.id || "").trim();
+  const myName = String(admin.name || "").trim().toLowerCase();
+  const myDept = String(adminDept || "").trim().toLowerCase();
+  const adminDeptById = new Map(
+    admins.map(item => [String(item.id || "").trim(), String(item.dept || "").trim().toLowerCase()])
+  );
+  const mine = all
+    .filter(m => {
+      const targetId = String(m.targetAdminId || "").trim();
+      const targetName = String(m.targetAdminName || "").trim().toLowerCase();
+      const targetDept = String(m.targetDepartment || "").trim().toLowerCase();
+      const directTargetMatch = targetId === myId || targetName === myName;
+      const targetAdminDept = adminDeptById.get(targetId) || "";
+      const hodDeptMatch = isHod && Boolean(myDept) && (
+        targetDept === myDept ||
+        targetAdminDept === myDept
+      );
+      return isPrincipal || directTargetMatch || hodDeptMatch;
+    })
+    .slice()
+    .sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  anonymousList.innerHTML = "";
+
+  if(mine.length === 0){
+    anonymousList.innerHTML = "<div class='empty'>No anonymous messages yet</div>";
+    return;
+  }
+
+  mine.forEach(m => {
+    const div = document.createElement("div");
+    div.className = "subject";
+    const time = m.createdAt ? new Date(m.createdAt).toLocaleString() : "-";
+    const senderId = String(m.senderId || "").trim();
+    const sender = students.find(s => String(s.id || "").trim() === senderId);
+    const senderName = sender ? String(sender.name || "").trim() : (senderId ? "Student " + senderId : "Unknown");
+    const senderInfo = isPrincipal
+      ? "<small>Sender: " + escapeHtml(senderName) + " (" + escapeHtml(senderId || "-") + ")</small><br>"
+      : "";
+    div.innerHTML = `
+      <strong>Anonymous Message</strong><br>
+      <small>Received: ${time}</small><br>
+      ${senderInfo}
+      ${escapeHtml(m.message)}
+    `;
+    anonymousList.appendChild(div);
+  });
+}
+
+window.deleteStudent = deleteStudent;
+window.deleteAdmin = deleteAdmin;
+document.getElementById("adminEditRole")?.addEventListener("change", toggleAdminEditDept);
+window.deleteSubject = deleteSubject;
+window.editSubject = editSubject;
+window.resetSubjectEditor = resetSubjectEditor;
+
+window.addEventListener("focus", function(){
+  loadSubjects();
+});
+
+refreshSharedCourses().then(() => {
+  loadSubjects();
+});
+
+</script>
+</body>
+</html>

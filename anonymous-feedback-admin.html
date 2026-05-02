@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Send Anonymous Message</title>
+  <style>
+    :root{
+      --ink:#0f172a;
+      --muted:#64748b;
+      --line:#e2e8f0;
+      --bg:#f1f5f9;
+      --card:#ffffff;
+      --brand:#0f172a;
+      --brand2:#1d4ed8;
+      --ok:#15803d;
+      --danger:#b91c1c;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Segoe UI", Tahoma, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 0% 0%, #dbeafe 0%, transparent 35%),
+        radial-gradient(circle at 100% 0%, #e0e7ff 0%, transparent 28%),
+        var(--bg);
+      min-height:100vh;
+      padding:20px 12px;
+    }
+    .container{
+      max-width:840px;
+      margin:0 auto;
+    }
+    .top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:14px;
+    }
+    .back{
+      text-decoration:none;
+      color:#1d4ed8;
+      font-weight:700;
+      font-size:14px;
+    }
+    .badge{
+      background:#e2e8f0;
+      color:#0f172a;
+      border-radius:999px;
+      padding:6px 10px;
+      font-size:12px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:18px;
+      box-shadow:0 12px 28px rgba(15,23,42,0.08);
+    }
+    h2{
+      margin:0 0 6px;
+      font-size:24px;
+    }
+    p.lead{
+      margin:0 0 16px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .label{
+      display:block;
+      margin-bottom:6px;
+      font-weight:700;
+      font-size:14px;
+    }
+    textarea{
+      width:100%;
+      min-height:140px;
+      border:1px solid #cbd5e1;
+      border-radius:12px;
+      padding:12px;
+      font:inherit;
+      font-size:14px;
+      resize:vertical;
+      outline:none;
+      background:#fff;
+    }
+    textarea:focus{
+      border-color:var(--brand2);
+      box-shadow:0 0 0 3px rgba(29,78,216,0.15);
+    }
+    .row{
+      margin-top:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .hint{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .send{
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      font-weight:700;
+      cursor:pointer;
+      color:#fff;
+      background:linear-gradient(to right, var(--brand), var(--brand2));
+    }
+    .status{
+      min-height:18px;
+      font-size:13px;
+      margin-top:10px;
+      font-weight:700;
+    }
+    .status.ok{color:var(--ok)}
+    .status.err{color:var(--danger)}
+    .sent{
+      margin-top:16px;
+      border-top:1px dashed var(--line);
+      padding-top:14px;
+    }
+    .sent h3{
+      margin:0 0 10px;
+      font-size:15px;
+    }
+    .msg{
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:10px;
+      margin-bottom:8px;
+      background:#f8fafc;
+      font-size:14px;
+      line-height:1.45;
+    }
+    .time{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:6px;
+      display:block;
+    }
+    .empty{
+      color:var(--muted);
+      font-size:13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top">
+      <a class="back" href="anonymous-feedback.html">&larr; Back</a>
+      <span class="badge" id="targetBadge">Admin</span>
+    </div>
+
+    <div class="card">
+      <h2 id="title">Send Anonymous Message</h2>
+      <p class="lead">Write your message clearly. It will be delivered only to this admin.</p>
+
+      <label class="label" for="message">Message</label>
+      <textarea id="message" placeholder="Type your anonymous message here..."></textarea>
+
+      <div class="row">
+        <span class="hint">Your identity will be hidden from admin view.</span>
+        <button class="send" id="sendBtn" type="button">Send Message</button>
+      </div>
+
+      <div id="status" class="status"></div>
+
+      <section class="sent">
+        <h3>Your recent messages to this admin</h3>
+        <div id="recentList" class="empty">No messages sent yet.</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const adminName = (params.get("admin") || "").trim();
+    const departmentName = (params.get("department") || "").trim();
+    const targetFromStore = JSON.parse(localStorage.getItem("anonymousTargetAdmin") || "null");
+    const departmentFromStore = JSON.parse(localStorage.getItem("anonymousTargetDepartment") || "null");
+    const admins = JSON.parse(localStorage.getItem("admins") || "[]");
+    const matchedAdmin = targetFromStore && targetFromStore.name
+      ? targetFromStore
+      : admins.find(a => String(a.name || "").trim().toLowerCase() === adminName.toLowerCase());
+    const resolvedDepartment = String(departmentFromStore?.name || departmentName || "").trim();
+    const isDepartmentMode = Boolean(resolvedDepartment) && !matchedAdmin;
+    const adminId = String(matchedAdmin?.id || "").trim();
+    const selectedAdminName = String(matchedAdmin?.name || adminName || "").trim();
+    const student = JSON.parse(localStorage.getItem("loggedInStudent") || "null");
+    const status = document.getElementById("status");
+    const messageInput = document.getElementById("message");
+
+    if(!student){
+      window.location.href = "student-login.html";
+    }
+
+    const resolvedName = isDepartmentMode ? resolvedDepartment : (selectedAdminName || "Selected Admin");
+    document.getElementById("title").textContent = isDepartmentMode
+      ? "Send Anonymous Department Review for " + resolvedName
+      : "Send Anonymous Message to " + resolvedName;
+    document.getElementById("targetBadge").textContent = isDepartmentMode ? "Department" : resolvedName;
+    document.querySelector(".lead").textContent = isDepartmentMode
+      ? "Write your department review clearly. It will be saved under this department."
+      : "Write your message clearly. It will be delivered only to this admin.";
+    document.querySelector(".hint").textContent = isDepartmentMode
+      ? "Your identity will be hidden from department review view."
+      : "Your identity will be hidden from admin view.";
+    document.querySelector(".sent h3").textContent = isDepartmentMode
+      ? "Your recent department reviews"
+      : "Your recent messages to this admin";
+
+    function prettyTime(iso){
+      if(!iso) return "-";
+      const d = new Date(iso);
+      return d.toLocaleString();
+    }
+
+    function getAllMessages(){
+      return JSON.parse(localStorage.getItem("anonymousMessages") || "[]");
+    }
+
+    function saveAllMessages(items){
+      localStorage.setItem("anonymousMessages", JSON.stringify(items));
+    }
+
+    function escapeHtml(text){
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderRecent(){
+      const box = document.getElementById("recentList");
+      const mine = getAllMessages()
+        .filter(m =>
+          (
+            (isDepartmentMode && String(m.targetDepartment || "").trim().toLowerCase() === resolvedDepartment.toLowerCase()) ||
+            (!isDepartmentMode && String(m.targetAdminId || "") === String(adminId || ""))
+          ) &&
+          String(m.senderId || "") === String(student?.id || "")
+        )
+        .slice()
+        .sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 5);
+
+      if(mine.length === 0){
+        box.className = "empty";
+        box.textContent = "No messages sent yet.";
+        return;
+      }
+
+      box.className = "";
+      box.innerHTML = mine.map(m =>
+        "<div class='msg'>" +
+          escapeHtml(m.message) +
+          "<span class='time'>" + prettyTime(m.createdAt) + "</span>" +
+        "</div>"
+      ).join("");
+    }
+
+    function setStatus(type, text){
+      status.className = "status " + (type || "");
+      status.textContent = text || "";
+    }
+
+    function sendMessage(){
+      const message = messageInput.value.trim();
+      if((!isDepartmentMode && (!adminId || !resolvedName)) || (isDepartmentMode && !resolvedDepartment)){
+        setStatus("err", "Target not selected. Please go back and choose again.");
+        return;
+      }
+      if(message.length < 2){
+        setStatus("err", "Message is too short.");
+        return;
+      }
+      if(message.length > 1000){
+        setStatus("err", "Message is too long. Keep it under 1000 characters.");
+        return;
+      }
+
+      const all = getAllMessages();
+      all.push({
+        id: Date.now(),
+        targetAdminId: adminId,
+        targetAdminName: resolvedName,
+        targetDepartment: isDepartmentMode ? resolvedDepartment : "",
+        senderId: student?.id || "-",
+        senderName: "Anonymous",
+        message,
+        isAnonymous: true,
+        createdAt: new Date().toISOString()
+      });
+      saveAllMessages(all);
+
+      messageInput.value = "";
+      setStatus("ok", "Message sent successfully.");
+      renderRecent();
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", sendMessage);
+    messageInput.addEventListener("keydown", e => {
+      if((e.ctrlKey || e.metaKey) && e.key === "Enter"){
+        sendMessage();
+      }
+    });
+
+    renderRecent();
+  </script>
+</body>
+</html>

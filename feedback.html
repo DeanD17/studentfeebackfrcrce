@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Feedback</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #1d4ed8;
+      --brand-dark: #1e3a8a;
+      --danger: #b91c1c;
+      --success: #15803d;
+      --radius: 14px;
+      --shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #f1f5f9, #f8fafc 30%);
+      min-height: 100vh;
+      padding: 24px 12px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--brand-dark);
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .back {
+      text-decoration: none;
+      color: var(--brand);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .body {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .course {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fbff;
+      padding: 12px;
+    }
+
+    .label {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      font-weight: 600;
+    }
+
+    .value {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0b1223;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #fff;
+    }
+
+    .field h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .field small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    select, textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    select:focus, textarea:focus, input[type="text"]:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    .wide { grid-column: 1 / -1; }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .status {
+      min-height: 18px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status.error { color: var(--danger); }
+    .status.success { color: var(--success); }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn.secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn.primary {
+      background: linear-gradient(to right, #1e3a8a, #1d4ed8);
+      color: #fff;
+    }
+
+    @media (max-width: 820px) {
+      .course { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .actions { justify-content: stretch; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div>
+          <h1>Course Feedback</h1>
+          <p>Give quick, clear feedback using the dropdown ratings.</p>
+        </div>
+        <a class="back" href="dashboard.html">← Back to Dashboard</a>
+      </div>
+
+      <div class="body">
+        <section class="course">
+          <div>
+            <span class="label">Course Code</span>
+            <div class="value" id="courseCode">CS 101</div>
+          </div>
+          <div>
+            <span class="label">Course Name</span>
+            <div class="value" id="courseName">Introduction to Computer Science</div>
+          </div>
+          <div>
+            <span class="label">Instructor</span>
+            <div class="value" id="courseTeacher">Dr. Sarah Johnson</div>
+          </div>
+        </section>
+
+        <section class="grid">
+          <article class="field">
+            <h3>Course Content Quality</h3>
+            <small>How useful and structured was the content?</small>
+            <select id="content">
+              <option value="">Select rating</option>
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Very Good</option>
+              <option value="3">3 - Good</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Poor</option>
+            </select>
+          </article>
+
+          <article class="field">
+            <h3>Teaching Effectiveness</h3>
+            <small>How clear and engaging was the teaching?</small>
+            <select id="teaching">
+              <option value="">Select rating</option>
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Very Good</option>
+              <option value="3">3 - Good</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Poor</option>
+            </select>
+          </article>
+
+          <article class="field">
+            <h3>Course Materials</h3>
+            <small>Slides, notes, and resources quality.</small>
+            <select id="materials">
+              <option value="">Select rating</option>
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Very Good</option>
+              <option value="3">3 - Good</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Poor</option>
+            </select>
+          </article>
+
+          <article class="field">
+            <h3>Overall Satisfaction</h3>
+            <small>Your complete course experience.</small>
+            <select id="overall">
+              <option value="">Select rating</option>
+              <option value="5">5 - Excellent</option>
+              <option value="4">4 - Very Good</option>
+              <option value="3">3 - Good</option>
+              <option value="2">2 - Fair</option>
+              <option value="1">1 - Poor</option>
+            </select>
+          </article>
+
+          <article class="field wide">
+            <h3>Additional Comments (Optional)</h3>
+            <small>Write any suggestions to improve this course.</small>
+            <textarea id="comments" placeholder="Type your feedback..."></textarea>
+          </article>
+        </section>
+
+        <div id="statusError" class="status error"></div>
+        <div id="statusOk" class="status success"></div>
+
+        <div class="actions">
+          <button id="resetBtn" class="btn secondary" type="button">Reset</button>
+          <button id="editBtn" class="btn secondary" type="button" style="display:none;">Edit Feedback</button>
+          <button id="submitBtn" class="btn primary" type="button">Submit Evaluation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { fetchFeedbackEntries, upsertFeedbackEntry } from "./cloud-data.js";
+
+    const selected = JSON.parse(localStorage.getItem("selectedCourse") || "null");
+    const student = JSON.parse(localStorage.getItem("loggedInStudent") || "null");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const editBtn = document.getElementById("editBtn");
+    let editMode = false;
+    const assignedTeacher = String(selected?.teacher || "").trim() || "Not assigned";
+
+    if (selected) {
+      document.getElementById("courseCode").textContent = selected.code || "N/A";
+      document.getElementById("courseName").textContent = selected.name || "Untitled Subject";
+      document.getElementById("courseTeacher").textContent = assignedTeacher;
+    }
+
+    function averageRating(item) {
+      const values = [item.content, item.teaching, item.materials, item.overall].map(Number);
+      return Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10;
+    }
+
+    function setStatus(error, ok) {
+      document.getElementById("statusError").textContent = error || "";
+      document.getElementById("statusOk").textContent = ok || "";
+    }
+
+    function setFieldsDisabled(disabled) {
+      ["content", "teaching", "materials", "overall", "comments"].forEach(id => {
+        document.getElementById(id).disabled = disabled;
+      });
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return now.getFullYear() + "-" + month + "-" + day;
+    }
+
+    function getFeedbackDeadline() {
+      return String(localStorage.getItem("feedbackDeadline") || "").trim();
+    }
+
+    function formatDeadline(value) {
+      const parts = value.split("-");
+      return parts.length === 3 ? parts[2] + "/" + parts[1] + "/" + parts[0] : value;
+    }
+
+    function isFeedbackDeadlineExpired() {
+      const deadline = getFeedbackDeadline();
+      return Boolean(deadline && getTodayKey() > deadline);
+    }
+
+    function applyFeedbackDeadlineState() {
+      if(!isFeedbackDeadlineExpired()) return false;
+      const deadline = getFeedbackDeadline();
+      setFieldsDisabled(true);
+      resetBtn.style.display = "none";
+      submitBtn.style.display = "none";
+      editBtn.style.display = "none";
+      setStatus("Feedback deadline ended on " + formatDeadline(deadline) + ".", "");
+      return true;
+    }
+
+    function findExistingIndex(items) {
+      return items.findIndex(f =>
+        String(f.authorId || f.studentId || "") === String(student?.id || "") &&
+        String(f.courseCode || "") === String(selected?.code || "")
+      );
+    }
+
+    function enterViewMode() {
+      editMode = false;
+      setFieldsDisabled(true);
+      resetBtn.style.display = "none";
+      editBtn.style.display = "inline-block";
+      submitBtn.textContent = "Update Feedback";
+      submitBtn.style.display = "none";
+      setStatus("", "Feedback already submitted. You can view or edit it.");
+    }
+
+    function enterEditMode() {
+      if(applyFeedbackDeadlineState()) return;
+      editMode = true;
+      setFieldsDisabled(false);
+      resetBtn.style.display = "inline-block";
+      editBtn.style.display = "none";
+      submitBtn.style.display = "inline-block";
+      submitBtn.textContent = "Update Feedback";
+      setStatus("", "");
+    }
+
+    async function loadExistingFeedback() {
+      let detailed = JSON.parse(localStorage.getItem("feedbackData") || "[]");
+      try {
+        const remote = await fetchFeedbackEntries();
+        detailed = remote.detailed || detailed;
+      } catch (error) {
+        console.error("Feedback fetch failed:", error);
+      }
+      const i = findExistingIndex(detailed);
+      if (i === -1) return;
+
+      const f = detailed[i];
+      document.getElementById("content").value = f.content || "";
+      document.getElementById("teaching").value = f.teaching || "";
+      document.getElementById("materials").value = f.materials || "";
+      document.getElementById("overall").value = f.overall || "";
+      document.getElementById("comments").value = f.comments || "";
+      document.getElementById("courseTeacher").textContent = assignedTeacher;
+      enterViewMode();
+      applyFeedbackDeadlineState();
+    }
+
+    function resetForm() {
+      document.getElementById("content").value = "";
+      document.getElementById("teaching").value = "";
+      document.getElementById("materials").value = "";
+      document.getElementById("overall").value = "";
+      document.getElementById("comments").value = "";
+      document.getElementById("courseTeacher").textContent = assignedTeacher;
+      setStatus("", "");
+    }
+
+    async function submitFeedback() {
+      setStatus("", "");
+
+      if(applyFeedbackDeadlineState()){
+        return;
+      }
+
+      const payload = {
+        content: document.getElementById("content").value,
+        teaching: document.getElementById("teaching").value,
+        materials: document.getElementById("materials").value,
+        overall: document.getElementById("overall").value,
+        comments: document.getElementById("comments").value.trim(),
+        courseCode: selected?.code || "N/A",
+        courseName: selected?.name || "Untitled Subject",
+        teacher: assignedTeacher,
+        authorId: student?.id || "-",
+        isAnonymous: true,
+        studentId: student?.id || "-",
+        studentName: "Anonymous",
+        rating: averageRating({
+          content: document.getElementById("content").value,
+          teaching: document.getElementById("teaching").value,
+          materials: document.getElementById("materials").value,
+          overall: document.getElementById("overall").value
+        }),
+        createdAt: new Date().toISOString()
+      };
+
+      if (!payload.content || !payload.teaching || !payload.materials || !payload.overall) {
+        setStatus("Please select ratings in all 4 fields.", "");
+        return;
+      }
+
+      const detailed = JSON.parse(localStorage.getItem("feedbackData") || "[]");
+      const existingDetailedIndex = findExistingIndex(detailed);
+      if (existingDetailedIndex !== -1) {
+        payload.createdAt = detailed[existingDetailedIndex].createdAt || payload.createdAt;
+      }
+
+      let cloudSyncOk = true;
+      try {
+        const result = await upsertFeedbackEntry(payload);
+        cloudSyncOk = result.synced;
+      } catch (error) {
+        cloudSyncOk = false;
+        console.error("Feedback sync failed:", error);
+      }
+
+      const baseMessage = existingDetailedIndex !== -1
+        ? "Feedback updated successfully."
+        : "Feedback submitted successfully.";
+
+      if (cloudSyncOk) {
+        setStatus("", baseMessage);
+        setTimeout(() => {
+          window.location.href = "dashboard.html";
+        }, 700);
+        return;
+      }
+
+      setStatus(
+        "Saved on this device, but Firebase sync failed. Check your Firestore rules and internet connection.",
+        baseMessage
+      );
+    }
+
+    submitBtn.addEventListener("click", submitFeedback);
+    resetBtn.addEventListener("click", resetForm);
+    editBtn.addEventListener("click", enterEditMode);
+
+    loadExistingFeedback().then(applyFeedbackDeadlineState);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard</title>
+  <style>
+    :root{
+      --bg:#f3f4f6;
+      --surface:#ffffff;
+      --ink:#111827;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --brand:#0f172a;
+      --brand-2:#2563eb;
+      --ok:#16a34a;
+      --warn:#f59e0b;
+      --radius:14px;
+      --shadow:0 12px 30px rgba(15,23,42,.08);
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:"Trebuchet MS","Gill Sans",sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, #dbeafe 0, transparent 36%),
+        radial-gradient(circle at 90% 0%, #fef3c7 0, transparent 34%),
+        var(--bg);
+      min-height:100vh;
+    }
+
+    .layout{
+      max-width:1200px;
+      margin:0 auto;
+      padding:18px;
+      display:grid;
+      grid-template-columns:260px 1fr;
+      gap:18px;
+    }
+
+    .sidebar{
+      background:linear-gradient(165deg,#0b1223,#1e293b);
+      color:#fff;
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow);
+      position:sticky;
+      top:18px;
+      height:fit-content;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:18px;
+      padding-bottom:14px;
+      border-bottom:1px solid rgba(255,255,255,.16);
+    }
+
+    .brand img{
+      width:38px;
+      height:38px;
+      border-radius:50%;
+      border:2px solid rgba(255,255,255,.25);
+      object-fit:cover;
+    }
+
+    .brand h3{
+      margin:0;
+      font-size:17px;
+      letter-spacing:.3px;
+    }
+
+    .nav button{
+      width:100%;
+      text-align:left;
+      border:none;
+      color:#e5e7eb;
+      background:transparent;
+      padding:11px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      margin-bottom:8px;
+    }
+
+    .nav button:hover,
+    .nav button.active{
+      background:rgba(255,255,255,.12);
+      color:#fff;
+    }
+
+    .student-meta{
+      margin-top:14px;
+      padding:12px;
+      border-radius:10px;
+      background:rgba(255,255,255,.09);
+      font-size:13px;
+      line-height:1.7;
+    }
+
+    .sidebar-profile{
+      margin-top:10px;
+    }
+
+    .main{
+      min-width:0;
+    }
+
+    .student-topbar{
+      display:flex;
+      justify-content:flex-end;
+      align-items:center;
+      margin-bottom:16px;
+    }
+
+    .hamburger-wrap{
+      position:relative;
+    }
+
+    .hamburger-btn{
+      width:48px;
+      height:48px;
+      border:none;
+      border-radius:14px;
+      background:linear-gradient(135deg,#0f172a,#2563eb);
+      color:#fff;
+      font-size:22px;
+      font-weight:800;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      box-shadow:var(--shadow);
+    }
+
+    .hamburger-btn:hover{
+      transform:translateY(-1px);
+    }
+
+    .hamburger-menu{
+      position:absolute;
+      top:56px;
+      right:0;
+      min-width:220px;
+      padding:8px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fff;
+      box-shadow:var(--shadow);
+      display:none;
+      z-index:25;
+    }
+
+    .hamburger-menu.open{
+      display:block;
+    }
+
+    .hamburger-menu button{
+      width:100%;
+      border:none;
+      background:transparent;
+      text-align:left;
+      padding:11px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:700;
+      color:#111827;
+      margin:0;
+    }
+
+    .hamburger-menu button:hover{
+      background:#f3f4f6;
+    }
+
+    .hamburger-menu .danger{
+      color:#b91c1c;
+    }
+
+    .topbar{
+      background:var(--surface);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px 18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .hello h2{
+      margin:0;
+      font-size:24px;
+    }
+
+    .profile-wrap{
+      position:relative;
+    }
+
+    .profile-trigger{
+      border:none;
+      background:transparent;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      cursor:pointer;
+      padding:0;
+    }
+
+    .avatar-btn{
+      width:44px;
+      height:44px;
+      border:none;
+      border-radius:50%;
+      background:linear-gradient(135deg,#0f172a,#2563eb);
+      color:#fff;
+      font-size:16px;
+      font-weight:800;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .profile-text{
+      text-align:left;
+      line-height:1.2;
+    }
+
+    .profile-name{
+      font-size:13px;
+      font-weight:700;
+      color:#ffffff;
+      display:block;
+    }
+
+    .profile-label{
+      font-size:12px;
+      color:#6b7280;
+      display:block;
+    }
+
+    .profile-menu{
+      position:absolute;
+      top:52px;
+      right:0;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      min-width:170px;
+      padding:8px;
+      display:none;
+      z-index:20;
+    }
+
+    .profile-menu.open{
+      display:block;
+    }
+
+    .profile-menu button{
+      width:100%;
+      border:none;
+      background:transparent;
+      text-align:left;
+      padding:9px 10px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      color:#111827;
+    }
+
+    .profile-menu button:hover{
+      background:#f3f4f6;
+    }
+
+    .profile-menu .danger{
+      color:#b91c1c;
+    }
+
+    .metrics{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(140px,1fr));
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .metric{
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:14px;
+      box-shadow:var(--shadow);
+    }
+
+    .metric .k{font-size:24px;font-weight:800;margin-bottom:3px}
+    .metric .l{color:var(--muted);font-size:13px}
+
+    .deadline-banner{
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-left:4px solid #2563eb;
+      border-radius:8px;
+      box-shadow:var(--shadow);
+      padding:12px 14px;
+      margin-bottom:16px;
+      font-weight:700;
+      color:#111827;
+    }
+
+    .deadline-banner.expired{
+      border-left-color:#dc2626;
+      color:#991b1b;
+      background:#fff5f5;
+    }
+
+    .controls{
+      background:var(--surface);
+      border-radius:12px;
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      padding:12px;
+      display:block;
+      margin-bottom:14px;
+    }
+
+    .controls input,
+    .controls select{
+      width:100%;
+      border:1px solid #d1d5db;
+      border-radius:10px;
+      padding:10px;
+      font-size:14px;
+    }
+
+    .anon-btn{
+      margin-top:10px;
+      border:none;
+      border-radius:10px;
+      padding:10px 12px;
+      font-size:14px;
+      font-weight:700;
+      cursor:pointer;
+      background:#111827;
+      color:#fff;
+    }
+
+    .marks-btn{
+      margin-top:10px;
+      border:none;
+      border-radius:10px;
+      padding:10px 12px;
+      font-size:14px;
+      font-weight:700;
+      cursor:pointer;
+      background:#2563eb;
+      color:#fff;
+      margin-left:8px;
+    }
+
+    .marks-btn:disabled{
+      background:#93c5fd;
+      cursor:not-allowed;
+    }
+
+    .gate-note{
+      margin-top:8px;
+      font-size:12px;
+      color:#475569;
+      font-weight:700;
+    }
+
+    .section-card{
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:12px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .section-head{
+      padding:14px 16px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .section-head h3{margin:0;font-size:17px}
+    .section-head span{color:var(--muted);font-size:13px}
+
+    .lab-body{
+      padding:14px 16px;
+      display:grid;
+      gap:10px;
+    }
+
+    .lab-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    .lab-body select,
+    .lab-body textarea{
+      width:100%;
+      border:1px solid #d1d5db;
+      border-radius:10px;
+      padding:10px;
+      font-size:14px;
+      font-family:inherit;
+    }
+
+    .lab-body textarea{
+      min-height:110px;
+      resize:vertical;
+    }
+
+    .lab-actions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .status-msg{
+      font-size:12px;
+      font-weight:700;
+      color:#14532d;
+      min-height:16px;
+    }
+
+    .subject-list{padding:8px 12px 14px}
+
+    .subject{
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:12px;
+      margin-top:10px;
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:center;
+      background:#fff;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+
+    .subject:hover{
+      border-color:#93c5fd;
+      box-shadow:0 8px 20px rgba(37,99,235,.12);
+      transform:translateY(-1px);
+    }
+
+    .subject h4{margin:0 0 5px;font-size:16px}
+    .subject p{margin:0;color:var(--muted);font-size:13px}
+
+    .chips{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+
+    .chip{
+      font-size:12px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid #dbeafe;
+      color:#1e3a8a;
+      background:#eff6ff;
+    }
+
+    .subject-cta{
+      text-decoration:none;
+      background:#0f172a;
+      color:#fff;
+      font-size:13px;
+      font-weight:700;
+      padding:9px 11px;
+      border-radius:9px;
+      white-space:nowrap;
+    }
+
+    .empty{
+      text-align:center;
+      color:var(--muted);
+      padding:22px;
+      font-size:14px;
+    }
+
+    .good{color:var(--ok)}
+    .warn{color:var(--warn)}
+
+    .modal-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(15,23,42,.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:30;
+    }
+
+    .modal-backdrop.open{
+      display:flex;
+    }
+
+    .modal{
+      width:100%;
+      max-width:420px;
+      background:#fff;
+      border-radius:12px;
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+
+    .modal h3{
+      margin:0 0 12px;
+    }
+
+    .meta-row{
+      margin:8px 0;
+      color:#374151;
+      font-size:14px;
+    }
+
+    .meta-row strong{
+      color:#111827;
+    }
+
+    .edit-grid{
+      display:grid;
+      gap:10px;
+    }
+
+    .edit-grid input,
+    .edit-grid select{
+      width:100%;
+      border:1px solid #d1d5db;
+      border-radius:10px;
+      padding:10px;
+      font-size:14px;
+    }
+
+    .modal-actions{
+      margin-top:14px;
+      display:flex;
+      justify-content:flex-end;
+      gap:8px;
+    }
+
+    .btn-lite,
+    .btn-dark{
+      border:none;
+      border-radius:8px;
+      padding:9px 12px;
+      font-weight:700;
+      cursor:pointer;
+    }
+
+    .btn-lite{
+      background:#e5e7eb;
+      color:#111827;
+    }
+
+    .btn-dark{
+      background:#0f172a;
+      color:#fff;
+    }
+
+    .edit-error{
+      color:#b91c1c;
+      font-size:12px;
+      margin-top:8px;
+      min-height:16px;
+    }
+
+    .chatbot-modal{
+      width:100%;
+      max-width:780px;
+      max-height:min(86vh,760px);
+      display:grid;
+      grid-template-rows:auto 1fr auto;
+      padding:0;
+      overflow:hidden;
+    }
+
+    .chatbot-head{
+      padding:18px 18px 14px;
+      border-bottom:1px solid var(--line);
+      background:
+        radial-gradient(circle at top right, rgba(37,99,235,.16), transparent 35%),
+        linear-gradient(135deg,#eff6ff,#ffffff);
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+    }
+
+    .chatbot-head h3{
+      margin:0 0 6px;
+      font-size:20px;
+    }
+
+    .chatbot-head p{
+      margin:0;
+      color:#475569;
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    .chatbot-close{
+      width:40px;
+      height:40px;
+      flex:0 0 auto;
+      border:none;
+      border-radius:12px;
+      background:#e2e8f0;
+      color:#0f172a;
+      font-size:18px;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .chatbot-body{
+      padding:16px;
+      overflow:auto;
+      background:#f8fafc;
+      display:grid;
+      gap:12px;
+      align-content:start;
+    }
+
+    .chat-msg{
+      max-width:85%;
+      padding:12px 14px;
+      border-radius:16px;
+      line-height:1.55;
+      font-size:14px;
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+
+    .chat-msg.bot{
+      background:#ffffff;
+      border:1px solid var(--line);
+      color:#0f172a;
+      justify-self:start;
+      border-top-left-radius:6px;
+    }
+
+    .chat-msg.user{
+      background:linear-gradient(135deg,#0f172a,#2563eb);
+      color:#fff;
+      justify-self:end;
+      border-top-right-radius:6px;
+    }
+
+    .chatbot-quick{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:2px;
+    }
+
+    .chatbot-quick button{
+      width:auto;
+      margin:0;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid #bfdbfe;
+      background:#eff6ff;
+      color:#1d4ed8;
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .chatbot-quick button:hover{
+      background:#dbeafe;
+    }
+
+    .chatbot-compose{
+      border-top:1px solid var(--line);
+      padding:14px 16px 16px;
+      background:#fff;
+      display:grid;
+      gap:10px;
+    }
+
+    .chatbot-form{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:10px;
+      align-items:end;
+    }
+
+    .chatbot-form textarea{
+      width:100%;
+      min-height:52px;
+      max-height:140px;
+      resize:vertical;
+      border:1px solid #cbd5e1;
+      border-radius:14px;
+      padding:12px 14px;
+      font-size:14px;
+      font-family:inherit;
+    }
+
+    .chatbot-send{
+      width:auto;
+      margin:0;
+      padding:12px 16px;
+      border-radius:12px;
+      border:none;
+      background:linear-gradient(135deg,#0f172a,#2563eb);
+      color:#fff;
+      font-weight:800;
+      cursor:pointer;
+    }
+
+    .chatbot-note{
+      font-size:12px;
+      color:#64748b;
+      margin:0;
+    }
+
+    @media (max-width: 980px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{position:static}
+      .metrics{grid-template-columns:repeat(2,minmax(120px,1fr))}
+    }
+
+    @media (max-width: 640px){
+      .student-topbar{
+        justify-content:space-between;
+      }
+      .topbar{align-items:flex-start}
+      .profile-menu{
+        left:0;
+        right:auto;
+      }
+      .metrics{grid-template-columns:repeat(2,minmax(120px,1fr))}
+      .lab-grid{grid-template-columns:1fr}
+      .subject{grid-template-columns:1fr}
+      .subject-cta{justify-self:start}
+      .hamburger-menu{
+        left:0;
+        right:auto;
+      }
+      .chatbot-form{
+        grid-template-columns:1fr;
+      }
+      .chat-msg{
+        max-width:100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="./frcrce-logo.jpeg" alt="FRCRCE Logo">
+        <h3 id="brandTitle">Student Dashboard</h3>
+      </div>
+
+      <div class="nav">
+        <button id="studentNavAnonymous" type="button" onclick="openAnonymousFeedback()">Anonymous Feedback</button>
+      </div>
+
+      <div class="student-meta" id="studentMeta"></div>
+      <div class="profile-wrap sidebar-profile">
+        <button class="profile-trigger" id="avatarBtn" type="button">
+          <span class="avatar-btn"><span id="avatarInitial">S</span></span>
+          <span class="profile-text">
+            <span class="profile-name" id="profileName">Student</span>
+            <span class="profile-label">Profile</span>
+          </span>
+        </button>
+        <div class="profile-menu" id="profileMenu">
+          <button type="button" onclick="openViewProfile()">View Profile</button>
+          <button type="button" onclick="openEditProfile()">Edit Profile</button>
+          <button type="button" class="danger" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="student-topbar">
+        <div class="hamburger-wrap">
+          <button class="hamburger-btn" id="hamburgerBtn" type="button" aria-label="Open student menu">&#9776;</button>
+          <div class="hamburger-menu" id="hamburgerMenu">
+            <button type="button" onclick="openStudentSupport()">Support Chatbot</button>
+            <button type="button" onclick="openAnonymousFeedback()">Anonymous Feedback</button>
+            <button type="button" onclick="openViewProfile()">View Profile</button>
+            <button type="button" onclick="openEditProfile()">Edit Profile</button>
+            <button type="button" class="danger" onclick="logout()">Logout</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="feedbackDeadlineBanner" class="deadline-banner" style="display:none;"></section>
+
+      <section class="metrics">
+        <div class="metric">
+          <div class="k" id="totalCourses">0</div>
+          <div class="l">Assigned Subjects</div>
+        </div>
+        <div class="metric">
+          <div class="k" id="submittedCount">0</div>
+          <div class="l">Feedback Submitted</div>
+        </div>
+        <div class="metric">
+          <div class="k" id="pendingCount">0</div>
+          <div class="l">Pending Feedback</div>
+        </div>
+        <div class="metric">
+          <div class="k" id="completionRate">0%</div>
+          <div class="l">Completion Rate</div>
+        </div>
+      </section>
+
+      <section class="section-card" style="margin-bottom:16px;">
+        <div class="section-head">
+          <h3>Classroom / Lab Feedback</h3>
+          <span id="classTeacherLabel">Class Teacher: -</span>
+        </div>
+        <div class="lab-body">
+          <div class="lab-grid">
+            <select id="labCategory">
+              <option value="">Select Type</option>
+              <option>Construction</option>
+              <option>Labs</option>
+              <option>Classroom</option>
+            </select>
+            <select id="labRating">
+              <option value="">Overall Rating</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+              <option>4</option>
+              <option>5</option>
+            </select>
+          </div>
+          <textarea id="labComments" placeholder="Share feedback about classroom, labs, or construction..."></textarea>
+          <div class="lab-actions">
+            <button class="btn-dark" type="button" onclick="submitLabFeedback()">Submit Feedback</button>
+            <div id="labStatus" class="status-msg"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls">
+        <input id="searchInput" type="text" placeholder="Search by code, subject name, or faculty...">
+        <button id="marksBtn" class="marks-btn" type="button" onclick="openMarksPortal()">View Marks</button>
+      </section>
+
+      <section class="section-card">
+        <div class="section-head">
+          <h3>Your Subjects</h3>
+          <span id="subjectCountLabel">0 subjects</span>
+        </div>
+        <div id="subjectList" class="subject-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="viewModal">
+    <div class="modal">
+      <h3>Student Profile</h3>
+      <div class="meta-row"><strong>Name:</strong> <span id="viewName">-</span></div>
+      <div class="meta-row"><strong>Email:</strong> <span id="viewEmail">-</span></div>
+      <div class="meta-row"><strong>Phone:</strong> <span id="viewPhone">-</span></div>
+      <div class="meta-row"><strong>ID:</strong> <span id="viewId">-</span></div>
+      <div class="meta-row"><strong>Year:</strong> <span id="viewYear">-</span></div>
+      <div class="meta-row"><strong>Department:</strong> <span id="viewDept">-</span></div>
+      <div class="modal-actions">
+        <button class="btn-dark" type="button" onclick="closeModal('viewModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3>Edit Profile</h3>
+      <div class="edit-grid">
+        <input id="editName" type="text" placeholder="Full Name">
+        <input id="editEmail" type="email" placeholder="Email">
+        <input id="editPhone" type="text" placeholder="Phone Number">
+        <select id="editYear">
+          <option value="">Select Year</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+        </select>
+        <select id="editDept">
+          <option value="">Select Department</option>
+          <option>Computer Engineering</option>
+          <option>Computer Science Engineering</option>
+          <option>Electronics and Computer Engineering</option>
+          <option>Mechanical Engineering</option>
+        </select>
+      </div>
+      <div id="editError" class="edit-error"></div>
+      <div class="modal-actions">
+        <button class="btn-lite" type="button" onclick="closeModal('editModal')">Cancel</button>
+        <button class="btn-dark" type="button" onclick="saveProfile()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="chatbotModal">
+    <div class="modal chatbot-modal">
+      <div class="chatbot-head">
+        <div>
+          <h3>Student Support Chatbot</h3>
+          <p>Ask anything about this website, like how to log in, where to submit feedback, how marks unlock, or how anonymous feedback works.</p>
+        </div>
+        <button class="chatbot-close" type="button" onclick="closeModal('chatbotModal')" aria-label="Close chatbot">&times;</button>
+      </div>
+      <div class="chatbot-body" id="chatbotMessages"></div>
+      <div class="chatbot-compose">
+        <div class="chatbot-quick" id="chatbotQuickActions">
+          <button type="button" data-question="How do I login?">How do I login?</button>
+          <button type="button" data-question="How do I submit feedback?">How do I submit feedback?</button>
+          <button type="button" data-question="How do I view marks?">How do I view marks?</button>
+          <button type="button" data-question="How does anonymous feedback work?">Anonymous feedback</button>
+        </div>
+        <form class="chatbot-form" id="chatbotForm">
+          <textarea id="chatbotInput" placeholder="Ask a question about using this student portal..."></textarea>
+          <button class="chatbot-send" type="submit">Send</button>
+        </form>
+        <p class="chatbot-note">Student-only help. This assistant uses the current student portal flow and your dashboard status to answer.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let student = JSON.parse(localStorage.getItem("loggedInStudent"));
+
+    if(!student){
+      window.location.href = "student-login.html";
+    }
+
+    let coursePool = JSON.parse(localStorage.getItem("courses") || "[]");
+    let feedbackData = JSON.parse(localStorage.getItem("feedbackData") || "[]");
+
+    const searchInput = document.getElementById("searchInput");
+    const studentNavAnonymous = document.getElementById("studentNavAnonymous");
+    const avatarBtn = document.getElementById("avatarBtn");
+    const profileMenu = document.getElementById("profileMenu");
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
+    const hamburgerMenu = document.getElementById("hamburgerMenu");
+    const chatbotModal = document.getElementById("chatbotModal");
+    const chatbotMessages = document.getElementById("chatbotMessages");
+    const chatbotForm = document.getElementById("chatbotForm");
+    const chatbotInput = document.getElementById("chatbotInput");
+    const chatbotQuickActions = document.getElementById("chatbotQuickActions");
+
+    async function refreshCoursePool(){
+      try {
+        const { fetchCourses } = await import("./cloud-data.js");
+        coursePool = await fetchCourses();
+      } catch (error) {
+        console.error("Course sync failed:", error);
+        coursePool = JSON.parse(localStorage.getItem("courses") || "[]");
+      }
+      localStorage.setItem("courses", JSON.stringify(coursePool));
+      return coursePool;
+    }
+
+    async function refreshFeedbackPool(){
+      try {
+        const { fetchFeedbackEntries } = await import("./cloud-data.js");
+        const remoteFeedback = await fetchFeedbackEntries();
+        feedbackData = remoteFeedback.detailed || feedbackData;
+      } catch (error) {
+        console.error("Feedback sync failed:", error);
+        feedbackData = JSON.parse(localStorage.getItem("feedbackData") || "[]");
+      }
+      return feedbackData;
+    }
+
+    searchInput.addEventListener("input", renderSubjects);
+    avatarBtn.addEventListener("click", function(e){
+      e.stopPropagation();
+      hamburgerMenu.classList.remove("open");
+      profileMenu.classList.toggle("open");
+    });
+    hamburgerBtn.addEventListener("click", function(e){
+      e.stopPropagation();
+      profileMenu.classList.remove("open");
+      hamburgerMenu.classList.toggle("open");
+    });
+    document.addEventListener("click", function(){
+      profileMenu.classList.remove("open");
+      hamburgerMenu.classList.remove("open");
+    });
+    chatbotForm.addEventListener("submit", function(e){
+      e.preventDefault();
+      const question = String(chatbotInput.value || "").trim();
+      if(!question) return;
+      handleChatQuestion(question);
+    });
+    chatbotQuickActions.addEventListener("click", function(e){
+      const btn = e.target.closest("button[data-question]");
+      if(!btn) return;
+      handleChatQuestion(btn.getAttribute("data-question") || "");
+    });
+    chatbotModal.addEventListener("click", function(e){
+      if(e.target === chatbotModal){
+        closeModal("chatbotModal");
+      }
+    });
+
+    function isGlobalSubject(sub){
+      return String(sub.visibility || "").toLowerCase() === "all" ||
+        String(sub.ownerRole || "").toLowerCase() === "principal" ||
+        String(sub.ownerId || "").trim() === "1311";
+    }
+
+    function getStudentCourses(){
+      return coursePool.filter(sub =>
+        isGlobalSubject(sub) || (
+          String(sub.year || "").trim() === String(student.year || "").trim() &&
+          String(sub.dept || "").trim() === String(student.dept || "").trim()
+        )
+      );
+    }
+
+    function getAssignedCoursesForStudent(studentObj){
+      const target = studentObj || student;
+      return coursePool.filter(sub =>
+        isGlobalSubject(sub) || (
+          String(sub.year || "").trim() === String(target?.year || "").trim() &&
+          String(sub.dept || "").trim() === String(target?.dept || "").trim()
+        )
+      );
+    }
+
+    function feedbackBelongsToCourse(feedback, course){
+      const feedbackCode = String(feedback.courseCode || "").trim();
+      const courseCode = String(course.code || "").trim();
+      const feedbackTeacher = String(feedback.teacher || "").trim().toLowerCase();
+      const courseTeacher = String(course.teacher || "").trim().toLowerCase();
+      return feedbackCode === courseCode && (!feedbackTeacher || !courseTeacher || feedbackTeacher === courseTeacher);
+    }
+
+    function hasSubmittedFeedbackForCourse(course){
+      return feedbackData.some(f =>
+        String(f.authorId || f.studentId || "") === String(student.id || "") &&
+        feedbackBelongsToCourse(f, course)
+      );
+    }
+
+    function getPendingFeedbackCourses(){
+      return getAssignedCoursesForStudent(student)
+        .filter(sub => !hasSubmittedFeedbackForCourse(sub));
+    }
+
+    function getMySubmittedCount(){
+      const studentCourses = getAssignedCoursesForStudent(student);
+      return studentCourses.filter(hasSubmittedFeedbackForCourse).length;
+    }
+
+    function getTodayKey(){
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return now.getFullYear() + "-" + month + "-" + day;
+    }
+
+    function formatDeadline(value){
+      const parts = String(value || "").split("-");
+      return parts.length === 3 ? parts[2] + "/" + parts[1] + "/" + parts[0] : value;
+    }
+
+    function renderFeedbackDeadline(){
+      const banner = document.getElementById("feedbackDeadlineBanner");
+      if(!banner) return;
+
+      const deadline = String(localStorage.getItem("feedbackDeadline") || "").trim();
+      if(!deadline){
+        banner.style.display = "none";
+        banner.textContent = "";
+        banner.classList.remove("expired");
+        return;
+      }
+
+      const expired = getTodayKey() > deadline;
+      banner.style.display = "block";
+      banner.classList.toggle("expired", expired);
+      banner.textContent = expired
+        ? "Feedback deadline ended on " + formatDeadline(deadline) + "."
+        : "Feedback deadline: " + formatDeadline(deadline) + ". Complete your pending feedback before this date.";
+    }
+
+    function renderIdentity(){
+      const name = String(student.name || "").trim() || "Student";
+      document.getElementById("brandTitle").textContent = "Student Dashboard, " + name;
+      document.getElementById("profileName").textContent = name;
+      document.getElementById("studentMeta").innerHTML =
+        "<strong>ID:</strong> " + (student.id || "-") + "<br>" +
+        "<strong>Year:</strong> " + (student.year || "-") + "<br>" +
+        "<strong>Department:</strong> " + (student.dept || "-");
+      document.getElementById("avatarInitial").textContent = name.charAt(0).toUpperCase();
+      document.getElementById("viewName").textContent = name;
+      document.getElementById("viewEmail").textContent = student.email || "-";
+      document.getElementById("viewPhone").textContent = student.phone || "-";
+      document.getElementById("viewId").textContent = student.id || "-";
+      document.getElementById("viewYear").textContent = student.year || "-";
+      document.getElementById("viewDept").textContent = student.dept || "-";
+    }
+
+    function renderMetrics(){
+      const studentCourses = getAssignedCoursesForStudent(student);
+      const mySubmitted = getMySubmittedCount();
+      const pendingCourses = getPendingFeedbackCourses();
+      const pending = pendingCourses.length;
+      const completion = studentCourses.length
+        ? Math.min(100, Math.round((mySubmitted / studentCourses.length) * 100))
+        : 0;
+
+      document.getElementById("totalCourses").textContent = studentCourses.length;
+      document.getElementById("submittedCount").textContent = mySubmitted;
+      document.getElementById("pendingCount").textContent = pending;
+      document.getElementById("completionRate").textContent = completion + "%";
+
+      const marksBtn = document.getElementById("marksBtn");
+      if(marksBtn){
+        marksBtn.disabled = pending > 0;
+        marksBtn.textContent = pending > 0 ? "Complete Feedback to View Marks" : "View Marks";
+        marksBtn.title = pending > 0
+          ? "Submit feedback for all assigned subjects before viewing marks."
+          : "View marks";
+      }
+    }
+
+    function getClassTeachers(){
+      return JSON.parse(localStorage.getItem("classTeachers") || "[]");
+    }
+
+    function getAssignedClassTeacher(studentObj){
+      const target = studentObj || student;
+      if(!target) return null;
+      const year = String(target.year || "").trim();
+      const dept = String(target.dept || "").trim();
+      return getClassTeachers().find(ct =>
+        String(ct.year || "").trim() === year &&
+        String(ct.dept || "").trim() === dept
+      ) || null;
+    }
+
+    function renderClassTeacher(){
+      const label = document.getElementById("classTeacherLabel");
+      if(!label) return;
+      const assigned = getAssignedClassTeacher(student);
+      label.textContent = assigned
+        ? "Class Teacher: " + (assigned.teacherName || "-")
+        : "Class Teacher: Not assigned";
+    }
+
+    function submitLabFeedback(){
+      const category = String(document.getElementById("labCategory").value || "").trim();
+      const rating = String(document.getElementById("labRating").value || "").trim();
+      const comments = String(document.getElementById("labComments").value || "").trim();
+      const status = document.getElementById("labStatus");
+      status.textContent = "";
+
+      if(!category || !rating || !comments){
+        status.style.color = "#b91c1c";
+        status.textContent = "Select type, rating, and add comments.";
+        return;
+      }
+
+      const assigned = getAssignedClassTeacher(student);
+      if(!assigned){
+        status.style.color = "#b91c1c";
+        status.textContent = "Class teacher not assigned for your class.";
+        return;
+      }
+
+      const data = JSON.parse(localStorage.getItem("labFeedback") || "[]");
+      data.push({
+        id: "lab_" + Date.now(),
+        studentId: student.id || "",
+        studentName: student.name || "Student",
+        year: student.year || "",
+        dept: student.dept || "",
+        category,
+        rating,
+        comments,
+        teacherId: assigned.teacherId || "",
+        teacherName: assigned.teacherName || "",
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem("labFeedback", JSON.stringify(data));
+
+      status.style.color = "#14532d";
+      status.textContent = "Feedback submitted.";
+      document.getElementById("labCategory").value = "";
+      document.getElementById("labRating").value = "";
+      document.getElementById("labComments").value = "";
+    }
+
+    function compareValues(a, b, key){
+      const aVal = String(a[key] || "").toLowerCase();
+      const bVal = String(b[key] || "").toLowerCase();
+      return aVal.localeCompare(bVal);
+    }
+
+    function renderSubjects(){
+      const q = searchInput.value.trim().toLowerCase();
+      const list = document.getElementById("subjectList");
+      const studentCourses = getStudentCourses();
+
+      let items = studentCourses.filter(sub => {
+        const hay = [sub.code, sub.name, sub.teacher].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      items = items.slice().sort((a,b) => compareValues(a,b,"name"));
+
+      document.getElementById("subjectCountLabel").textContent = items.length + " subject" + (items.length === 1 ? "" : "s");
+
+      if(items.length === 0){
+        list.innerHTML = "<div class='empty'>No matching subjects. Try a different search.</div>";
+        return;
+      }
+
+      list.innerHTML = "";
+
+      items.forEach(sub => {
+        const code = sub.code || "N/A";
+        const name = sub.name || "Untitled Subject";
+        const teacher = sub.teacher || "Not assigned";
+        const year = sub.year || "-";
+        const dept = sub.dept || "-";
+        const alreadySubmitted = hasSubmittedFeedbackForCourse(sub);
+
+        const card = document.createElement("div");
+        card.className = "subject";
+        card.onclick = function(){
+          localStorage.setItem("selectedCourse", JSON.stringify({
+            code: code,
+            name: name,
+            teacher: teacher,
+            year: year,
+            dept: dept
+          }));
+          window.location.href = "feedback.html";
+        };
+        card.innerHTML =
+          "<div>" +
+            "<h4>" + code + " - " + name + "</h4>" +
+            "<p>Faculty: " + teacher + "</p>" +
+            "<div class='chips'>" +
+              "<span class='chip'>" + year + "</span>" +
+              "<span class='chip'>" + dept + "</span>" +
+            "</div>" +
+          "</div>" +
+          "<span class='subject-cta'>" + (alreadySubmitted ? "View / Edit Feedback" : "Give Feedback") + "</span>";
+
+        list.appendChild(card);
+      });
+    }
+
+    function logout(){
+      localStorage.removeItem("loggedInStudent");
+      window.location.href = "student-login.html";
+    }
+
+    function openAnonymousFeedback(){
+      hamburgerMenu.classList.remove("open");
+      studentNavAnonymous.classList.add("active");
+      window.location.href = "anonymous-feedback.html";
+    }
+
+    function openMarksPortal(){
+      const pendingCourses = getPendingFeedbackCourses();
+      if(pendingCourses.length > 0){
+        alert("Please submit feedback for all assigned subjects before viewing marks.");
+        return;
+      }
+      window.location.href = "https://crce-students.contineo.in/parents/index.php";
+    }
+
+    function closeModal(id){
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openViewProfile(){
+      profileMenu.classList.remove("open");
+      hamburgerMenu.classList.remove("open");
+      document.getElementById("viewModal").classList.add("open");
+    }
+
+    function openEditProfile(){
+      profileMenu.classList.remove("open");
+      hamburgerMenu.classList.remove("open");
+      document.getElementById("editName").value = student.name || "";
+      document.getElementById("editEmail").value = student.email || "";
+      document.getElementById("editPhone").value = student.phone || "";
+      document.getElementById("editYear").value = student.year || "";
+      document.getElementById("editDept").value = student.dept || "";
+      document.getElementById("editError").textContent = "";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function saveProfile(){
+      const currentName = String(student.name || "").trim();
+      const currentEmail = String(student.email || "").trim();
+      const currentPhone = String(student.phone || "").trim();
+      const currentYear = String(student.year || "").trim();
+      const currentDept = String(student.dept || "").trim();
+      const nameInput = document.getElementById("editName").value.trim();
+      const emailInput = document.getElementById("editEmail").value.trim();
+      const phoneInput = document.getElementById("editPhone").value.trim();
+      const yearInput = document.getElementById("editYear").value;
+      const deptInput = document.getElementById("editDept").value;
+      const name = nameInput || currentName;
+      const email = emailInput || currentEmail;
+      const phone = phoneInput || currentPhone;
+      const year = yearInput || currentYear;
+      const dept = deptInput || currentDept;
+      const editError = document.getElementById("editError");
+      const nameChanged = name !== currentName;
+      const emailChanged = email !== currentEmail;
+      const phoneChanged = phone !== currentPhone;
+      const yearChanged = year !== currentYear;
+      const deptChanged = dept !== currentDept;
+
+      editError.textContent = "";
+
+      if((nameChanged || !currentName) && !/^[A-Za-z ]+$/.test(name)){
+        editError.textContent = "Enter a valid name.";
+        return;
+      }
+      if((emailChanged || !currentEmail) && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+        editError.textContent = "Enter a valid email.";
+        return;
+      }
+      if((phoneChanged || !currentPhone) && !/^\\d{10}$/.test(phone)){
+        editError.textContent = "Phone must be 10 digits.";
+        return;
+      }
+      if((yearChanged || deptChanged || !currentYear || !currentDept) && (!year || !dept)){
+        editError.textContent = "Select year and department.";
+        return;
+      }
+
+      student = { ...student, name, email, phone, year, dept };
+      localStorage.setItem("loggedInStudent", JSON.stringify(student));
+
+      const students = JSON.parse(localStorage.getItem("students") || "[]");
+      const i = students.findIndex(s => s.id === student.id);
+      if(i !== -1){
+        students[i] = { ...students[i], name, email, phone, year, dept };
+        localStorage.setItem("students", JSON.stringify(students));
+      }
+
+      document.getElementById("editName").value = student.name || "";
+      document.getElementById("editEmail").value = student.email || "";
+      document.getElementById("editPhone").value = student.phone || "";
+      document.getElementById("editYear").value = student.year || "";
+      document.getElementById("editDept").value = student.dept || "";
+      closeModal("editModal");
+      renderIdentity();
+      renderFeedbackDeadline();
+      renderMetrics();
+      renderSubjects();
+      renderClassTeacher();
+    }
+
+    function addChatMessage(role, text){
+      const bubble = document.createElement("div");
+      bubble.className = "chat-msg " + role;
+      bubble.textContent = text;
+      chatbotMessages.appendChild(bubble);
+      chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+    }
+
+    function getStudentPortalSummary(){
+      const total = getAssignedCoursesForStudent(student).length;
+      const submitted = getMySubmittedCount();
+      const pending = getPendingFeedbackCourses().length;
+      const deadline = String(localStorage.getItem("feedbackDeadline") || "").trim();
+      return {
+        total,
+        submitted,
+        pending,
+        deadline,
+        classTeacher: getAssignedClassTeacher(student)?.teacherName || "Not assigned"
+      };
+    }
+
+    function getChatbotAnswer(question){
+      const q = String(question || "").trim().toLowerCase();
+      const info = getStudentPortalSummary();
+      const studentName = String(student?.name || "").trim() || "Student";
+      const year = String(student?.year || "").trim() || "your year";
+      const dept = String(student?.dept || "").trim() || "your department";
+      const studentId = String(student?.id || "").trim() || "your ID";
+
+      if(!q){
+        return "Ask me anything about using this student portal.";
+      }
+
+      if(q.includes("login") || q.includes("log in") || q.includes("sign in")){
+        return "To log in as a student, open the Student Login page, enter your 5-digit student ID and your numeric password, then press Login. If your details are correct, you go straight to the student dashboard. If you are not registered yet, use the Register link on the student login page first.";
+      }
+
+      if(q.includes("register") || q.includes("sign up") || q.includes("new student")){
+        return "Use the Register link on the Student Login page. After registration, you can return to Student Login and sign in with the student ID and password you created.";
+      }
+
+      if((q.includes("submit") && q.includes("feedback")) || q.includes("give feedback") || q.includes("course feedback")){
+        return "From the dashboard, open a subject card under Your Subjects and select Give Feedback or View / Edit Feedback. Then choose ratings for content, teaching, materials, and overall experience, add comments if needed, and submit. Right now you have submitted " + info.submitted + " out of " + info.total + " assigned subject feedback forms.";
+      }
+
+      if(q.includes("anonymous")){
+        return "Use Anonymous Feedback from the dashboard menu. There you can search for an admin or faculty member, or choose a department review path. Your identity is hidden from admin view in the anonymous feedback flow.";
+      }
+
+      if(q.includes("marks") || q.includes("result")){
+        return info.pending > 0
+          ? "Marks stay locked until all assigned feedback is completed. You currently have " + info.pending + " pending subject feedback form" + (info.pending === 1 ? "" : "s") + ". Once those are submitted, the View Marks button opens the marks portal."
+          : "Your feedback is complete, so you can use the View Marks button on the dashboard to open the marks portal.";
+      }
+
+      if(q.includes("profile") || q.includes("edit details") || q.includes("change name") || q.includes("change email") || q.includes("change phone")){
+        return "Open the hamburger menu and choose View Profile or Edit Profile. You can update your name, email, phone number, year, and department from the Edit Profile form, then save the changes.";
+      }
+
+      if(q.includes("deadline") || q.includes("last date") || q.includes("due date")){
+        return info.deadline
+          ? "The current feedback deadline is " + formatDeadline(info.deadline) + ". The banner on the dashboard will also show whether that date has already passed."
+          : "No feedback deadline is currently set in the portal, so there is no active date shown on the dashboard banner.";
+      }
+
+      if(q.includes("subject") || q.includes("course") || q.includes("assigned")){
+        return "Your dashboard shows subjects assigned to " + year + " and " + dept + ", plus any global subjects added for all students. Right now you have " + info.total + " assigned subject" + (info.total === 1 ? "" : "s") + ". You can also search by code, subject name, or faculty from the search box.";
+      }
+
+      if(q.includes("class teacher") || q.includes("lab feedback") || q.includes("classroom") || q.includes("construction")){
+        return "The Classroom / Lab Feedback section lets you submit class-level feedback for Construction, Labs, or Classroom issues. Your currently assigned class teacher is " + info.classTeacher + ". Select a type, rating, write comments, and submit.";
+      }
+
+      if(q.includes("password") || q.includes("forgot password") || q.includes("wrong password")){
+        return "This portal checks your student ID and numeric password against the registered student data stored in the app. If the password is wrong, login will fail. If you need a reset flow, that is not built into this student UI yet.";
+      }
+
+      if(q.includes("dashboard") || q.includes("website") || q.includes("portal") || q.includes("what can i do")){
+        return "This student portal lets you log in, view assigned subjects, submit subject feedback, send anonymous feedback, submit classroom or lab feedback, edit your profile, and unlock marks after completing all required feedback. You are currently signed in as " + studentName + " (" + studentId + ").";
+      }
+
+      return "I can help with student login, registration, feedback submission, anonymous feedback, marks access, profile editing, deadlines, assigned subjects, and classroom or lab feedback. Try asking something like 'How do I login?' or 'How do I view marks?'.";
+    }
+
+    function handleChatQuestion(question){
+      const cleanQuestion = String(question || "").trim();
+      if(!cleanQuestion) return;
+      addChatMessage("user", cleanQuestion);
+      chatbotInput.value = "";
+      const answer = getChatbotAnswer(cleanQuestion);
+      window.setTimeout(function(){
+        addChatMessage("bot", answer);
+      }, 180);
+    }
+
+    function seedChatbot(){
+      chatbotMessages.innerHTML = "";
+      addChatMessage("bot", "Hi " + (String(student?.name || "").trim() || "Student") + ". I’m your student support chatbot. Ask me how to log in, submit feedback, use anonymous feedback, edit your profile, or unlock marks.");
+    }
+
+    function openStudentSupport(){
+      profileMenu.classList.remove("open");
+      hamburgerMenu.classList.remove("open");
+      document.getElementById("chatbotModal").classList.add("open");
+      if(!chatbotMessages.children.length){
+        seedChatbot();
+      }
+      setTimeout(function(){
+        chatbotInput.focus();
+      }, 50);
+    }
+
+    window.openViewProfile = openViewProfile;
+    window.openEditProfile = openEditProfile;
+    window.closeModal = closeModal;
+    window.saveProfile = saveProfile;
+    window.openAnonymousFeedback = openAnonymousFeedback;
+    window.openMarksPortal = openMarksPortal;
+    window.openStudentSupport = openStudentSupport;
+
+    window.addEventListener("focus", async function(){
+      await Promise.all([refreshCoursePool(), refreshFeedbackPool()]);
+      renderMetrics();
+      renderSubjects();
+    });
+
+    async function initDashboard(){
+      await Promise.all([refreshCoursePool(), refreshFeedbackPool()]);
+      renderIdentity();
+      renderFeedbackDeadline();
+      renderMetrics();
+      renderSubjects();
+      renderClassTeacher();
+      seedChatbot();
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>

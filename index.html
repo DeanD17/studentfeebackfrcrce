@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FRCRCE Feedback System</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body.center-bg{
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .card{
+      text-align: center;
+    }
+    .home-logo{
+      width: 90px;
+      display: block;
+      margin: 0 auto 8px;
+    }
+  </style>
+</head>
+<body class="center-bg">
+
+<div class="card">
+  <img src="./frcrce-logo.jpeg" alt="FRCRCE Logo" class="home-logo">
+  <p class="sub">Opening login page...</p>
+</div>
+
+<script>
+const lastPortal = String(localStorage.getItem("lastPortal") || "").trim().toLowerCase();
+window.location.href = lastPortal === "admin" ? "admin-login.html" : "student-login.html";
+</script>
+
+</body>
+</html>

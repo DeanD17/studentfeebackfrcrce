@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login</title>
+  <style>
+    body{
+      background: linear-gradient(to right,#eef2ff,#f8fafc);
+      font-family: Arial, sans-serif;
+    }
+
+    .center-bg{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+    }
+
+    .card{
+      background:#fff;
+      padding:35px;
+      border-radius:12px;
+      width:360px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.08);
+      text-align:center;
+      transition:.2s;
+    }
+
+    .logo-container img{
+      width:70px;
+      margin-bottom:10px;
+    }
+
+    label{
+      display:block;
+      text-align:left;
+      margin-top:15px;
+      font-weight:600;
+    }
+
+    input{
+      width:100%;
+      padding:11px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      margin-top:6px;
+      box-sizing:border-box;
+    }
+
+    input:focus{
+      border-color:#2563eb;
+      box-shadow:0 0 6px rgba(37,99,235,0.4);
+      outline:none;
+    }
+
+    .password-box{
+      position:relative;
+      width:100%;
+    }
+
+    .password-box input{
+      padding-right:45px;
+    }
+
+    .toggle-pass{
+      position:absolute;
+      right:12px;
+      top:50%;
+      transform:translateY(-50%);
+      cursor:pointer;
+      user-select:none;
+      font-size:15px;
+    }
+
+    button{
+      width:100%;
+      margin-top:18px;
+      padding:12px;
+      border-radius:8px;
+      border:none;
+      background:linear-gradient(to right,#0f172a,#1e293b);
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+      position:relative;
+    }
+
+    .spinner{
+      display:none;
+      width:18px;
+      height:18px;
+      border:3px solid rgba(255,255,255,.4);
+      border-top:3px solid white;
+      border-radius:50%;
+      animation:spin .8s linear infinite;
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform:translate(-50%,-50%);
+    }
+
+    @keyframes spin{
+      to{ transform:translate(-50%,-50%) rotate(360deg); }
+    }
+
+    .error-msg{
+      color:red;
+      font-size:13px;
+      margin-top:10px;
+      text-align:left;
+    }
+
+    .caps-warning{
+      color:red;
+      font-size:12px;
+      display:block;
+      margin-top:4px;
+      text-align:left;
+    }
+
+    .link a{
+      text-decoration:none;
+      color:#2563eb;
+    }
+
+    .link a:hover{
+      text-decoration:underline;
+    }
+
+    .shake{
+      animation:shake .3s;
+    }
+
+    @keyframes shake{
+      0%{transform:translateX(0)}
+      25%{transform:translateX(-5px)}
+      50%{transform:translateX(5px)}
+      75%{transform:translateX(-5px)}
+      100%{transform:translateX(0)}
+    }
+  </style>
+</head>
+<body class="center-bg">
+
+<div class="card" id="card">
+
+  <div class="logo-container">
+    <img src="./frcrce-logo.jpeg">
+  </div>
+
+  <h2>Admin Login</h2>
+
+  <label>Admin ID</label>
+  <input type="text" id="adminId" placeholder="Enter 5 digit ID">
+
+  <label>Admin Code</label>
+  <input type="password" id="adminCode" placeholder="Enter admin code ">
+
+  <label>Password</label>
+  <div class="password-box">
+    <input type="password" id="password" placeholder="Enter password" inputmode="numeric" maxlength="6">
+    <span class="toggle-pass" onclick="togglePassword()" id="eyeIcon">👁</span>
+  </div>
+  <small id="capsWarning" class="caps-warning"></small>
+
+  <div id="error" class="error-msg"></div>
+
+  <button onclick="loginAdmin()">
+    Login
+    <div class="spinner" id="spinner"></div>
+  </button>
+
+  <p style="margin-top:18px;">
+    New Admin? <a href="admin-register.html">Register</a>
+  </p>
+
+  <p class="link"><a href="student-login.html">Student Login?</a></p>
+
+</div>
+
+<script>
+const PRINCIPAL_ADMIN = {
+  id: "1311",
+  pass: "1709",
+  code: "FRCRCE",
+  name: "Principal Admin",
+  email: "principal@frcrce.edu",
+  phone: "-",
+  role: "principal"
+};
+
+function syncPrincipalAdmin(){
+  const admins = JSON.parse(localStorage.getItem("admins") || "[]");
+  const withoutPrincipal = admins.filter(a => String(a.id || "").trim() !== PRINCIPAL_ADMIN.id);
+  withoutPrincipal.unshift({
+    name: PRINCIPAL_ADMIN.name,
+    email: PRINCIPAL_ADMIN.email,
+    phone: PRINCIPAL_ADMIN.phone,
+    id: PRINCIPAL_ADMIN.id,
+    pass: PRINCIPAL_ADMIN.pass,
+    role: PRINCIPAL_ADMIN.role,
+    adminCode: PRINCIPAL_ADMIN.code
+  });
+  localStorage.setItem("admins", JSON.stringify(withoutPrincipal));
+}
+
+function togglePassword(){
+  const pass=document.getElementById("password");
+  const eye=document.getElementById("eyeIcon");
+  if(pass.type==="password"){
+    pass.type="text";
+    eye.textContent="🙈";
+  }else{
+    pass.type="password";
+    eye.textContent="👁";
+  }
+}
+
+document.getElementById("password").addEventListener("keyup", e=>{
+  const warn=document.getElementById("capsWarning");
+  warn.textContent = e.getModifierState("CapsLock") ? "Caps Lock is ON" : "";
+});
+
+document.getElementById("password").addEventListener("input", e=>{
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+});
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="Enter") loginAdmin();
+});
+
+function loginAdmin(){
+  syncPrincipalAdmin();
+  const ADMIN_CODES = ["FMS", PRINCIPAL_ADMIN.code];
+  const id=document.getElementById("adminId").value.trim();
+  const pass=document.getElementById("password").value.trim();
+  const code=document.getElementById("adminCode").value.trim().toUpperCase();
+  const error=document.getElementById("error");
+  const spinner=document.getElementById("spinner");
+  const card=document.getElementById("card");
+
+  error.textContent="";
+
+  const isPrincipalAttempt = id === PRINCIPAL_ADMIN.id;
+  if(!isPrincipalAttempt && !/^\d{5}$/.test(id)){
+    showError("Admin ID must be 5 digits. Principal ID is 1311.");
+    return;
+  }
+
+  if(isPrincipalAttempt){
+    if(pass !== PRINCIPAL_ADMIN.pass){
+      showError("Invalid principal password.");
+      return;
+    }
+  }else if(!/^\d{1,6}$/.test(pass)){
+    showError("Password must be 1 to 6 digits.");
+    return;
+  }
+
+  if(!ADMIN_CODES.includes(code)){
+    showError("Invalid Admin Code. Use FRCRCE or FMS.");
+    return;
+  }
+
+  spinner.style.display="block";
+
+  setTimeout(()=>{
+
+    const admins=JSON.parse(localStorage.getItem("admins")||"[]");
+    let admin=null;
+
+    if(
+      id === PRINCIPAL_ADMIN.id &&
+      pass === PRINCIPAL_ADMIN.pass &&
+      code === PRINCIPAL_ADMIN.code
+    ){
+      admin = {
+        name: PRINCIPAL_ADMIN.name,
+        email: PRINCIPAL_ADMIN.email,
+        phone: PRINCIPAL_ADMIN.phone,
+        id: PRINCIPAL_ADMIN.id,
+        pass: PRINCIPAL_ADMIN.pass,
+        role: PRINCIPAL_ADMIN.role,
+        adminCode: PRINCIPAL_ADMIN.code
+      };
+    }else{
+      admin=admins.find(a=>a.id===id && a.pass===pass);
+    }
+
+    spinner.style.display="none";
+
+    if(!admin){
+      showError("Admin not registered.");
+      return;
+    }
+
+    localStorage.setItem("loggedInAdmin", JSON.stringify(admin));
+    localStorage.setItem("lastPortal", "admin");
+    window.location.href="admin-dashboard.html";
+
+  },600);
+}
+
+function showError(msg){
+  const error=document.getElementById("error");
+  const card=document.getElementById("card");
+  error.textContent=msg;
+  card.classList.add("shake");
+  setTimeout(()=>card.classList.remove("shake"),300);
+}
+</script>
+
+</body>
+</html>
